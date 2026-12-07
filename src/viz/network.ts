@@ -1,0 +1,190 @@
+import * as d3 from 'd3';
+import type { ActivationName } from '../nn/activations';
+import type { SnapshotMessage } from '../train/protocol';
+import { NEG_CSS, POS_CSS, normalizer } from './colors';
+import { paintGrid, setupCanvas } from './heatmap';
+
+/** Un neurone: layer 0 è lo strato d'ingresso. */
+export interface NeuronRef {
+  layer: number;
+  j: number;
+}
+
+interface Edge {
+  l: number;
+  i: number;
+  j: number;
+}
+
+const NODE = 40;
+const ROW = 58;
+const TOP = 34;
+
+/**
+ * Grafo della rete: ogni neurone è un quadratino che mostra la sua uscita sul piano,
+ * ogni collegamento ha spessore proporzionale a |peso| e colore dato dal segno.
+ */
+export class NetworkView {
+  private readonly svg: d3.Selection<SVGSVGElement, unknown, null, undefined>;
+  private readonly nodes: HTMLDivElement;
+  private ctxs: CanvasRenderingContext2D[][] = [];
+  private nodeEls: HTMLCanvasElement[][] = [];
+  private sizes: number[] = [];
+  private activation: ActivationName = 'tanh';
+  private selected: NeuronRef | null = null;
+  onHover: (n: NeuronRef | null) => void = () => {};
+
+  constructor(private readonly container: HTMLElement, private readonly width: number) {
+    container.classList.add('network');
+    this.svg = d3.select(container).append('svg').attr('class', 'links');
+    this.nodes = document.createElement('div');
+    this.nodes.className = 'nodes';
+    container.appendChild(this.nodes);
+  }
+
+  get activationName(): ActivationName {
+    return this.activation;
+  }
+
+  private pos(layer: number, j: number): [number, number] {
+    const L = this.sizes.length;
+    const x = NODE / 2 + 30 + (layer * (this.width - NODE - 60)) / (L - 1);
+    const height = this.height();
+    const n = this.sizes[layer];
+    const y = TOP + (height - TOP - n * ROW) / 2 + j * ROW + ROW / 2;
+    return [x, y];
+  }
+
+  private height(): number {
+    return TOP + Math.max(...this.sizes, 3) * ROW + 6;
+  }
+
+  setStructure(sizes: number[], activation: ActivationName): void {
+    this.sizes = sizes;
+    this.activation = activation;
+    const height = this.height();
+    this.container.style.height = `${height}px`;
+    this.svg.attr('width', this.width).attr('height', height);
+    this.svg.selectAll('*').remove();
+    this.nodes.replaceChildren();
+
+    // Etichette degli strati
+    const L = sizes.length;
+    sizes.forEach((n, l) => {
+      const [x] = this.pos(l, 0);
+      const name = l === 0 ? 'Ingresso' : l === L - 1 ? 'Uscita' : `Nascosto ${l}`;
+      const act = l === 0 ? '' : l === L - 1 ? 'sigmoide' : activation;
+      this.svg
+        .append('text')
+        .attr('class', 'layer-label')
+        .attr('x', x)
+        .attr('y', 13)
+        .text(name);
+      this.svg
+        .append('text')
+        .attr('class', 'layer-sub')
+        .attr('x', x)
+        .attr('y', 26)
+        .text(act ? `${n} neuroni · ${act}` : `${n} coordinate`);
+    });
+
+    // Collegamenti
+    const edges: Edge[] = [];
+    for (let l = 0; l < L - 1; l++)
+      for (let j = 0; j < sizes[l + 1]; j++) for (let i = 0; i < sizes[l]; i++) edges.push({ l, i, j });
+    this.svg
+      .append('g')
+      .selectAll('path')
+      .data(edges)
+      .join('path')
+      .attr('class', 'link')
+      .attr('d', (e) => {
+        const [x1, y1] = this.pos(e.l, e.i);
+        const [x2, y2] = this.pos(e.l + 1, e.j);
+        const a = x1 + NODE / 2;
+        const b = x2 - NODE / 2;
+        const m = (a + b) / 2;
+        return `M${a},${y1} C${m},${y1} ${m},${y2} ${b},${y2}`;
+      })
+      .append('title');
+
+    // Neuroni
+    this.ctxs = [];
+    this.nodeEls = [];
+    sizes.forEach((n, l) => {
+      const row: CanvasRenderingContext2D[] = [];
+      const els: HTMLCanvasElement[] = [];
+      for (let j = 0; j < n; j++) {
+        const [x, y] = this.pos(l, j);
+        const c = document.createElement('canvas');
+        c.className = 'node';
+        c.style.left = `${x - NODE / 2}px`;
+        c.style.top = `${y - NODE / 2}px`;
+        const ctx = setupCanvas(c, NODE, NODE);
+        c.addEventListener('mouseenter', () => this.setSelected({ layer: l, j }));
+        c.addEventListener('mouseleave', () => this.setSelected(null));
+        this.nodes.appendChild(c);
+        if (l === 0) {
+          const label = document.createElement('span');
+          label.className = 'input-label';
+          label.textContent = j === 0 ? 'x₁' : 'x₂';
+          label.style.left = `${x - NODE / 2 - 22}px`;
+          label.style.top = `${y - 8}px`;
+          this.nodes.appendChild(label);
+          c.title = j === 0 ? 'x₁: coordinata orizzontale' : 'x₂: coordinata verticale';
+        }
+        row.push(ctx);
+        els.push(c);
+      }
+      this.ctxs.push(row);
+      this.nodeEls.push(els);
+    });
+  }
+
+  private setSelected(n: NeuronRef | null): void {
+    this.selected = n;
+    this.nodeEls.flat().forEach((el) => el.classList.remove('selected'));
+    if (n) this.nodeEls[n.layer][n.j].classList.add('selected');
+    this.svg
+      .selectAll<SVGPathElement, Edge>('path.link')
+      .classed('dim', (e) => n !== null && !(e.l + 1 === n.layer && e.j === n.j) && !(e.l === n.layer && e.i === n.j));
+    this.onHover(n);
+  }
+
+  get hovered(): NeuronRef | null {
+    return this.selected;
+  }
+
+  /** Aggiorna pesi e mappe dei neuroni con l'ultima istantanea. */
+  update(snap: SnapshotMessage, inputGrids: Float32Array[]): void {
+    const { weights, gridSize: G, grid } = snap;
+    const cells = G * G;
+
+    this.svg
+      .selectAll<SVGPathElement, Edge>('path.link')
+      .each(function (e) {
+        const lw = weights[e.l];
+        const nIn = lw.W.length / lw.b.length;
+        const w = lw.W[e.j * nIn + e.i];
+        const abs = Math.abs(w);
+        const el = d3.select(this);
+        el.attr('stroke', w >= 0 ? POS_CSS : NEG_CSS)
+          .attr('stroke-width', Math.min(9, 0.4 + abs * 2.2))
+          .attr('stroke-opacity', Math.min(0.95, 0.2 + abs * 0.6));
+        el.select('title').text(`peso = ${w.toFixed(3)}`);
+      });
+
+    this.ctxs[0].forEach((ctx, j) => paintGrid(ctx, inputGrids[j], G, (v) => v));
+
+    let k = 0;
+    const L = this.sizes.length;
+    for (let l = 1; l < L; l++) {
+      const act = l === L - 1 ? 'sigmoid' : this.activation;
+      for (let j = 0; j < this.sizes[l]; j++, k++) {
+        const values = grid.subarray(k * cells, (k + 1) * cells);
+        paintGrid(this.ctxs[l][j], values, G, normalizer(act, values));
+        this.nodeEls[l][j].title = `bias = ${weights[l - 1].b[j].toFixed(3)}`;
+      }
+    }
+  }
+}
