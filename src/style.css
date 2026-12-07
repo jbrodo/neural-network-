@@ -1,0 +1,192 @@
+:root {
+  --bg: #fafaf8;
+  --panel: #ffffff;
+  --text: #22262a;
+  --muted: #6b7178;
+  --border: #e3e3df;
+  --blue: rgb(43, 123, 185);
+  --orange: rgb(224, 122, 63);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+body {
+  margin: 0 auto;
+  padding: 16px 24px 40px;
+  max-width: 1320px;
+}
+
+header h1 {
+  margin: 0 0 4px;
+  font-size: 22px;
+}
+header p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 14px;
+}
+button {
+  font: inherit;
+  font-size: 14px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: #f4f4f1;
+  cursor: pointer;
+}
+button:hover {
+  background: #ebebe6;
+}
+button.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: white;
+  min-width: 100px;
+}
+.stats {
+  display: flex;
+  gap: 18px;
+  margin: 0 0 0 auto;
+}
+.stats div {
+  text-align: right;
+}
+.stats dt {
+  font-size: 11px;
+  color: var(--muted);
+}
+.stats dd {
+  margin: 0;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+main {
+  display: grid;
+  grid-template-columns: 260px 590px 380px;
+  gap: 14px;
+  align-items: start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.panel h2 {
+  font-size: 14px;
+  margin: 2px 0 8px;
+}
+.hint {
+  font-size: 12px;
+  color: var(--muted);
+  margin: 8px 0 12px;
+  min-height: 2.6em;
+}
+
+#boundary {
+  display: block;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+}
+
+.network {
+  position: relative;
+  width: 560px;
+}
+.network svg.links {
+  position: absolute;
+  inset: 0;
+}
+.network .nodes {
+  position: absolute;
+  inset: 0;
+}
+.network canvas.node {
+  position: absolute;
+  border: 1px solid #c9c9c4;
+  border-radius: 4px;
+  cursor: pointer;
+  background: #eee;
+}
+.network canvas.node.selected {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.network .input-label {
+  position: absolute;
+  font-size: 13px;
+  color: var(--muted);
+}
+.layer-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--text);
+}
+.layer-sub {
+  font-size: 10px;
+  text-anchor: middle;
+  fill: var(--muted);
+}
+path.link {
+  fill: none;
+  transition: stroke-opacity 0.15s;
+}
+path.link.dim {
+  stroke-opacity: 0.06 !important;
+}
+
+#controls .lil-gui {
+  --background-color: var(--panel);
+  --widget-color: #efefeb;
+  --hover-color: #e4e4de;
+  --focus-color: #dcdcd5;
+  --number-color: var(--blue);
+  --string-color: var(--blue);
+  --text-color: var(--text);
+  --title-background-color: #f1f1ed;
+  --title-text-color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+#controls .invalid input {
+  outline: 2px solid var(--orange);
+}
+
+.explain {
+  margin-top: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 16px;
+  max-width: 900px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.explain summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+@media (max-width: 1280px) {
+  main {
+    grid-template-columns: 260px 1fr;
+  }
+  main > .panel:last-child {
+    grid-column: 2;
+  }
+}

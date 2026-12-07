@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest';
+import { MLP, binaryCrossEntropy } from '../src/nn/mlp';
+import { Trainer, evaluate } from '../src/nn/trainer';
+import { generate, split } from '../src/data/datasets';
+import type { ActivationName } from '../src/nn/activations';
+import { createRng } from '../src/util/random';
+
+/**
+ * Gradient check: confronta i gradienti della backpropagation con quelli
+ * numerici (L(w + ε) − L(w − ε)) / 2ε. Se coincidono, la matematica è giusta.
+ */
+describe('backpropagation', () => {
+  const activations: ActivationName[] = ['tanh', 'sigmoid', 'linear', 'relu'];
+  for (const act of activations) {
+    it(`coincide con il gradiente numerico (${act})`, () => {
+      const rng = createRng(42);
+      const net = new MLP([2, 3, 2, 1], act, rng);
+      const x = [0.3, -0.7];
+      const y = 1;
+      const loss = () => binaryCrossEntropy(net.predict(x), y);
+
+      const grads = net.createGradients();
+      net.backward(net.forward(x), y, grads, net.createDeltas());
+
+      const eps = 1e-2;
+      net.layers.forEach((layer, l) => {
+        for (const [params, analytic] of [
+          [layer.W, grads.W[l]],
+          [layer.b, grads.b[l]],
+        ] as const) {
+          for (let k = 0; k < params.length; k++) {
+            const orig = params[k];
+            params[k] = orig + eps;
+            const up = loss();
+            params[k] = orig - eps;
+            const down = loss();
+            params[k] = orig;
+            const numeric = (up - down) / (2 * eps);
+            expect(Math.abs(analytic[k] - numeric)).toBeLessThan(2e-3 + 2e-2 * Math.abs(numeric));
+          }
+        }
+      });
+    });
+  }
+});
+
+describe('allenamento', () => {
+  it('impara lo XOR', () => {
+    const rng = createRng(7);
+    const { train, test } = split(generate('xor', 400, 0, rng), 0.5);
+    const net = new MLP([2, 4, 4, 1], 'tanh', rng);
+    const trainer = new Trainer(net, train, { learningRate: 0.03, batchSize: 10, optimizer: 'adam', l2: 0 }, rng);
+    const before = evaluate(net, test).loss;
+    for (let e = 0; e < 150; e++) trainer.runEpoch();
+    const after = evaluate(net, test);
+    expect(after.loss).toBeLessThan(before);
+    expect(after.accuracy).toBeGreaterThan(0.9);
+  });
+
+  it('con SGD separa due nuvole anche senza strati nascosti', () => {
+    const rng = createRng(3);
+    const { train, test } = split(generate('gauss', 200, 0, rng), 0.5);
+    const net = new MLP([2, 1], 'tanh', rng);
+    const trainer = new Trainer(net, train, { learningRate: 0.1, batchSize: 10, optimizer: 'sgd', l2: 0 }, rng);
+    for (let e = 0; e < 30; e++) trainer.runEpoch();
+    expect(evaluate(net, test).accuracy).toBeGreaterThan(0.95);
+  });
+});
+
+describe('dataset', () => {
+  it('genera classi bilanciate e divide train/test', () => {
+    for (const name of ['circle', 'xor', 'gauss', 'spiral', 'moons'] as const) {
+      const d = generate(name, 300, 0.1, createRng(1));
+      expect(d.n).toBe(300);
+      expect(d.x.length).toBe(600);
+      const ones = d.y.reduce((s, v) => s + v, 0);
+      expect(ones).toBeGreaterThan(100);
+      expect(ones).toBeLessThan(200);
+      const { train, test } = split(d, 0.7);
+      expect(train.n + test.n).toBe(300);
+      expect(train.n).toBe(210);
+    }
+  });
+
+  it('a parità di seme produce gli stessi dati', () => {
+    const a = generate('spiral', 100, 0.2, createRng(5));
+    const b = generate('spiral', 100, 0.2, createRng(5));
+    expect(Array.from(a.x)).toEqual(Array.from(b.x));
+  });
+});

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale in tempo reale</title>
+  </head>
+  <body>
+    <header>
+      <h1>Rete neurale in tempo reale</h1>
+      <p>Una piccola rete impara a separare i punti blu da quelli arancio. Premi <b>Avvia</b> e guarda come cambiano pesi, neuroni e confine di decisione.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="step" title="Esegue un'epoca: un passaggio completo sui dati di addestramento">⏭ Un'epoca</button>
+      <button id="reset" title="Nuovi pesi casuali, stessi dati">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita test</dt><dd id="test-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+
+    <main>
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>La rete</h2>
+        <div id="network"></div>
+        <p class="hint">Passa il mouse su un neurone per vederlo in grande. Spessore delle linee = forza del peso, colore = segno (blu positivo, arancio negativo).</p>
+      </section>
+
+      <section class="panel">
+        <h2>Il piano dei dati</h2>
+        <canvas id="boundary"></canvas>
+        <p id="boundary-caption" class="hint"></p>
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+      </section>
+    </main>
+
+    <details class="explain">
+      <summary>Come funziona</summary>
+      <ol>
+        <li><b>Forward.</b> Ogni neurone calcola una somma pesata degli ingressi più un bias, <i>z = Σ wᵢ·xᵢ + b</i>, e la passa a una funzione di attivazione (tanh, ReLU…). L'uscita della rete è la probabilità che il punto sia blu.</li>
+        <li><b>Perdita.</b> Misura quanto la previsione è lontana dall'etichetta vera (entropia incrociata). Più è bassa, meglio è.</li>
+        <li><b>Backpropagation.</b> Con la regola della catena calcoliamo quanto ogni peso contribuisce all'errore: il gradiente.</li>
+        <li><b>Aggiornamento.</b> Ogni peso si sposta un poco nella direzione che riduce la perdita: <i>w ← w − η·∂L/∂w</i>, dove η è il learning rate.</li>
+      </ol>
+      <p>Se la perdita di test sale mentre quella di train scende, la rete sta imparando a memoria i dati (overfitting): prova ad aggiungere rumore o regolarizzazione L2.</p>
+    </details>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
