@@ -57,6 +57,11 @@ export class Trainer {
     this.params = params;
   }
 
+  /** Riparte con un ottimizzatore nuovo (es. dopo aver cambiato i pesi dall'esterno). */
+  resetOptimizer(): void {
+    this.optimizer = createOptimizer(this.params.optimizer, this.model);
+  }
+
   /** Un passo di discesa del gradiente su un mini-batch. Restituisce la perdita media del batch. */
   step(): number {
     const { model, data, grads } = this;

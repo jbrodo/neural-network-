@@ -398,3 +398,11 @@ button:disabled {
   border: 1px solid var(--border);
   display: block;
 }
+
+.gpu-info .ok {
+  color: #2f7d4a;
+}
+.gpu-info .bad {
+  color: #b0391b;
+  font-weight: 600;
+}

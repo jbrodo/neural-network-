@@ -34,6 +34,18 @@ La stessa rete, con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite c
 - **Cosa guarda ogni neurone**: i 784 pesi di ogni neurone del primo strato disegnati come immagine. I neuroni più attivi per il tuo disegno sono cerchiati.
 - **Matrice di confusione** ed **errori sul test**: quali cifre la rete confonde, con esempi.
 
+### Allenamento sulla GPU (WebGPU)
+
+Se il browser supporta WebGPU (Chrome, Edge, Firefox e Safari recenti), la pagina MNIST allena la rete sulla scheda grafica con shader scritti a mano in WGSL (`src/gpu/kernels.ts`). Un passo di allenamento è una sequenza di kernel, ognuno con un thread per ogni numero da calcolare:
+
+1. `gather`: copia il batch dal dataset (già caricato nella memoria della GPU);
+2. `forward`: per ogni strato, un thread per (esempio, neurone) calcola z = Σ w·a + b e a = f(z);
+3. `softmax`: probabilità, perdita ed errore in uscita δ = p − y;
+4. `grad` e `backprop`: all'indietro, un thread per peso calcola ∂L/∂w = Σ δ·a, un thread per neurone calcola il δ dello strato precedente;
+5. `update`: un thread per parametro applica SGD o Adam.
+
+All'avvio la pagina fa una verifica: un passo sulla GPU e lo stesso passo sulla CPU devono dare gli stessi pesi (la differenza massima viene mostrata sotto i parametri). Il controllo *Motore* passa da CPU a GPU anche durante l'allenamento, copiando i pesi, e *Esempi/s* mostra la velocità. Con reti piccole la differenza è modesta, perché ogni passo lancia molti kernel brevi; con 512 neuroni e batch 256 ci si aspetta che la GPU stacchi nettamente la CPU (provalo con *Esempi/s*). Senza WebGPU la pagina usa la CPU.
+
 Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU e Adam a learning rate 0.01.
 
 ## Struttura
@@ -45,6 +57,7 @@ Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU 
 | `src/train` | Web Worker che allena la rete e invia istantanee alla pagina. |
 | `src/viz` | Grafo della rete (SVG con D3), mappe di colore (Canvas), curve di perdita (uPlot). |
 | `src/ui` | Pannello dei parametri (lil-gui) e testi del passo per passo. |
+| `src/gpu` | Shader WGSL e motore di allenamento WebGPU. |
 | `src/mnist` | Pagina MNIST: caricamento dei file IDX, worker di allenamento, riquadro di disegno. |
 | `public/mnist` | Sottoinsieme di MNIST incluso nel repo. |
 | `tests` | Gradient check, apprendimento su XOR, dataset. |
@@ -53,6 +66,3 @@ Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU 
 
 L'allenamento gira in un Web Worker per non bloccare la pagina. Circa 30 volte al secondo il worker esegue alcuni passi di discesa del gradiente, valuta la rete su una griglia 48 × 48 del piano e invia pesi, metriche e uscite dei neuroni. La pagina disegna sempre l'ultima istantanea ricevuta con `requestAnimationFrame`.
 
-## Prossimi passi
-
-- Accelerazione con WebGPU.
