@@ -4,7 +4,7 @@ Una rete neurale scritta da zero in TypeScript, che si allena nel browser mentre
 
 Progetto didattico: niente librerie di machine learning, così ogni passo (forward, backpropagation, discesa del gradiente) è leggibile nel codice.
 
-L'app ha due pagine: **Piano 2D** (`index.html`) e **Cifre (MNIST)** (`mnist.html`).
+L'app ha tre pagine: **Piano 2D** (`index.html`), **Cifre (MNIST)** (`mnist.html`) e **Moda (Fashion-MNIST)** (`fashion.html`).
 
 ## Avvio
 
@@ -14,6 +14,7 @@ npm run dev      # apre l'app su http://localhost:5173
 npm test         # test, incluso il controllo numerico dei gradienti
 npm run build    # versione statica in dist/
 npm run mnist    # (facoltativo) riscarica MNIST; es. `npm run mnist -- 60000 10000` per il set completo
+npm run fashion  # (facoltativo) riscarica Fashion-MNIST; es. `npm run fashion -- 60000 10000`
 ```
 
 ## Pubblicazione su GitHub Pages
@@ -37,6 +38,10 @@ La stessa rete, con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite c
 - **Disegna una cifra**: la rete la vede ridotta a 28 × 28 e centrata come le immagini di MNIST, e mostra la probabilità di ogni cifra e le attivazioni del primo strato, mentre si allena.
 - **Cosa guarda ogni neurone**: i 784 pesi di ogni neurone del primo strato disegnati come immagine. I neuroni più attivi per il tuo disegno sono cerchiati.
 - **Matrice di confusione** ed **errori sul test**: quali cifre la rete confonde, con esempi.
+
+## Capi d'abbigliamento (Fashion-MNIST)
+
+[Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) di Zalando Research ha lo stesso formato di MNIST (immagini 28 × 28, 10 classi) ma mostra magliette, pantaloni, maglioni, vestiti, cappotti, sandali, camicie, sneaker, borse e stivaletti. La pagina `fashion.html` usa lo stesso codice di quella delle cifre (`<body data-dataset="fashion">`) e lo stesso motore CPU/GPU. È un problema più difficile: con i valori predefiniti la rete arriva a circa l'84% sul test, e la matrice di confusione mostra che gli errori sono quasi tutti tra camicia, maglietta, maglione e cappotto. Il repo include 10.000 immagini di addestramento e 3.000 di test (circa 5,5 MB). In entrambe le pagine *Immagine di test a caso* mette nel riquadro un'immagine vera del test.
 
 ### Allenamento sulla GPU (WebGPU)
 
@@ -62,8 +67,8 @@ Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU 
 | `src/viz` | Grafo della rete (SVG con D3), mappe di colore (Canvas), curve di perdita (uPlot). |
 | `src/ui` | Pannello dei parametri (lil-gui) e testi del passo per passo. |
 | `src/gpu` | Shader WGSL e motore di allenamento WebGPU. |
-| `src/mnist` | Pagina MNIST: caricamento dei file IDX, worker di allenamento, riquadro di disegno. |
-| `public/mnist` | Sottoinsieme di MNIST incluso nel repo. |
+| `src/mnist` | Pagine MNIST e Fashion-MNIST: caricamento dei file IDX, worker di allenamento, riquadro di disegno. |
+| `public/mnist`, `public/fashion` | Sottoinsiemi di MNIST e Fashion-MNIST inclusi nel repo. |
 | `tests` | Gradient check, apprendimento su XOR, dataset. |
 
 ## Come gira in tempo reale

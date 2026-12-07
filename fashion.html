@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale su capi d'abbigliamento</title>
+  </head>
+  <body class="mnist-page" data-dataset="fashion">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html" class="active">Moda (Fashion-MNIST)</a></nav>
+      <h1>Capi d'abbigliamento (Fashion-MNIST)</h1>
+      <p>Stesso formato delle cifre, 784 pixel e 10 classi, ma le immagini sono foto di vestiti, scarpe e borse di Zalando. È più difficile: una maglietta, una camicia e un maglione si somigliano molto. Allenala, poi scegli un'immagine di test o prova a disegnare un capo. Se il browser supporta WebGPU, l'allenamento gira sulla scheda grafica.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Motore</dt><dd id="engine">CPU</dd></div>
+        <div><dt>Esempi/s</dt><dd id="speed">–</dd></div>
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="mnist-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>Prova un'immagine</h2>
+        <div class="draw-row">
+          <div>
+            <canvas id="pad" class="pad"></canvas>
+            <div class="pad-buttons">
+              <button id="clear">Cancella</button>
+              <button id="sample">Immagine di test a caso</button>
+            </div>
+            <p id="sample-label" class="hint" style="min-height: 0"></p>
+          </div>
+          <div class="seen">
+            <span class="label">Cosa vede la rete (28 × 28)</span>
+            <canvas id="seen" width="28" height="28"></canvas>
+            <span class="label">Probabilità</span>
+            <div id="probs" class="probs"></div>
+          </div>
+        </div>
+        <span class="label">Attivazioni del primo strato nascosto per l'immagine</span>
+        <div id="hidden-acts" class="hidden-acts"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+        <h2>Accuratezza</h2>
+        <div id="acc"></div>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Cosa guarda ogni neurone del primo strato</h2>
+      <p class="hint" style="min-height: 0">Ogni quadrato sono i 784 pesi di un neurone, disposti come l'immagine: blu dove un pixel acceso lo attiva, arancio dove lo spegne. Con l'allenamento compaiono sagome: suole, maniche, colli, manici. I neuroni più attivi per l'immagine nel riquadro sono cerchiati.</p>
+      <div id="weights" class="weights"></div>
+    </section>
+
+    <div class="row2">
+      <section class="panel">
+        <h2>Matrice di confusione (test)</h2>
+        <p class="hint" style="min-height: 0">Riga = classe vera, colonna = classe prevista (passa il mouse sulle sigle per il nome). Guarda le righe di camicia, maglietta e maglione: è lì che la rete sbaglia di più.</p>
+        <table id="confusion" class="confusion"></table>
+      </section>
+      <section class="panel">
+        <h2>Errori sul test</h2>
+        <p class="hint" style="min-height: 0">Le prime immagini di test sbagliate: sotto c'è vera → prevista.</p>
+        <div id="errors" class="errors"></div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/mnist/main.ts"></script>
+  </body>
+</html>

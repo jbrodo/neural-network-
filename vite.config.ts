@@ -9,6 +9,7 @@ export default defineConfig({
       input: {
         main: fileURLToPath(new URL('./index.html', import.meta.url)),
         mnist: fileURLToPath(new URL('./mnist.html', import.meta.url)),
+        fashion: fileURLToPath(new URL('./fashion.html', import.meta.url)),
       },
     },
   },
