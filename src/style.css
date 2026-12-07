@@ -190,3 +190,211 @@ path.link.dim {
     grid-column: 2;
   }
 }
+
+.network .node-value {
+  position: absolute;
+  width: 60px;
+  text-align: center;
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  color: var(--text);
+}
+.network .node-value.delta {
+  color: #b0391b;
+  font-weight: 600;
+}
+path.link.faded {
+  stroke-opacity: 0.07 !important;
+}
+
+.step {
+  border-top: 1px solid var(--border);
+  margin-top: 6px;
+  padding-top: 8px;
+}
+.step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.step-head h2 {
+  margin: 0;
+}
+.step-nav {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.step-nav #step-progress {
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 40px;
+  text-align: center;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#step-title {
+  font-size: 15px;
+  margin: 12px 0 4px;
+}
+#step-text {
+  font-size: 13px;
+  line-height: 1.55;
+}
+#step-text ul {
+  padding-left: 18px;
+  margin: 6px 0;
+  font-variant-numeric: tabular-nums;
+}
+#step-text .note {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.tabs a {
+  padding: 5px 12px;
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 13px;
+  border: 1px solid var(--border);
+}
+.tabs a.active {
+  background: var(--text);
+  border-color: var(--text);
+  color: white;
+}
+
+/* ---- Pagina MNIST ---- */
+.status {
+  margin: -6px 0 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.mnist-main {
+  grid-template-columns: 260px 520px 1fr;
+}
+.panel.wide,
+.row2 {
+  margin-top: 14px;
+}
+.row2 {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 14px;
+  align-items: start;
+}
+.label {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin: 6px 0 4px;
+}
+.draw-row {
+  display: flex;
+  gap: 16px;
+}
+.pad {
+  width: 240px;
+  height: 240px;
+  border-radius: 8px;
+  cursor: crosshair;
+  display: block;
+  margin-bottom: 6px;
+}
+.seen {
+  flex: 1;
+}
+#seen {
+  width: 84px;
+  height: 84px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+}
+.probs {
+  display: grid;
+  grid-template-columns: 14px 1fr 40px;
+  gap: 2px 6px;
+  align-items: center;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.probs .bar {
+  height: 12px;
+  background: #d8dde2;
+  border-radius: 3px;
+  min-width: 1px;
+}
+.probs .bar.top {
+  background: var(--blue);
+}
+.probs .pct {
+  text-align: right;
+  color: var(--muted);
+}
+.hidden-acts {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  gap: 2px;
+}
+.hidden-acts div {
+  aspect-ratio: 1;
+  border-radius: 2px;
+  background: #eee;
+}
+.weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 64px);
+  gap: 6px;
+}
+.weights canvas {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+  border-radius: 4px;
+  border: 2px solid transparent;
+}
+.weights canvas.hot {
+  border-color: var(--text);
+}
+.confusion {
+  border-collapse: collapse;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.confusion td,
+.confusion th {
+  width: 34px;
+  height: 26px;
+  text-align: center;
+  border: 1px solid #fff;
+}
+.confusion th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.errors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.errors figure {
+  margin: 0;
+  text-align: center;
+  font-size: 11px;
+}
+.errors canvas {
+  width: 56px;
+  height: 56px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  display: block;
+}

@@ -8,10 +8,12 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "mnist": "node scripts/prepare-mnist.mjs"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.1",
     "vitest": "^5.1.2"

@@ -6,13 +6,19 @@ const MAX_POINTS = 1500;
 /** Curve della perdita su addestramento e test in funzione dell'epoca. */
 export class LossChart {
   private readonly plot: uPlot;
-  private data: [number[], number[], number[]] = [[], [], []];
+  private data: [number[], (number | null)[], (number | null)[]] = [[], [], []];
 
-  constructor(container: HTMLElement, width: number) {
+  constructor(
+    container: HTMLElement,
+    width: number,
+    opts: { labels?: [string, string]; height?: number; digits?: number } = {},
+  ) {
+    const [la, lb] = opts.labels ?? ['perdita train', 'perdita test'];
+    const digits = opts.digits ?? 3;
     this.plot = new uPlot(
       {
         width,
-        height: 170,
+        height: opts.height ?? 170,
         legend: { show: true, live: false },
         cursor: { drag: { x: false, y: false } },
         scales: { x: { time: false } },
@@ -22,23 +28,32 @@ export class LossChart {
         ],
         series: [
           { label: 'epoca', value: (_u, v) => (v == null ? '–' : v.toFixed(1)) },
-          { label: 'perdita train', stroke: '#2b7bb9', width: 2, value: (_u, v) => (v == null ? '–' : v.toFixed(3)) },
-          { label: 'perdita test', stroke: '#e07a3f', width: 2, dash: [5, 4], value: (_u, v) => (v == null ? '–' : v.toFixed(3)) },
+          { label: la, stroke: '#2b7bb9', width: 2, spanGaps: true, value: (_u, v) => (v == null ? '–' : v.toFixed(digits)) },
+          { label: lb, stroke: '#e07a3f', width: 2, dash: [5, 4], spanGaps: true, value: (_u, v) => (v == null ? '–' : v.toFixed(digits)) },
         ],
       },
-      this.data,
+      this.data as uPlot.AlignedData,
       container,
     );
   }
 
   reset(): void {
     this.data = [[], [], []];
-    this.plot.setData(this.data);
+    this.plot.setData(this.data as uPlot.AlignedData);
   }
 
-  push(epoch: number, trainLoss: number, testLoss: number): void {
+  push(epoch: number, trainLoss: number | null, testLoss: number | null): void {
     const [xs, a, b] = this.data;
-    if (xs.length && epoch <= xs[xs.length - 1]) return;
+    const last = xs.length - 1;
+    if (last >= 0 && epoch <= xs[last]) {
+      // Stessa epoca: completa la riga esistente invece di aggiungerne una.
+      if (epoch === xs[last]) {
+        if (trainLoss !== null) a[last] = trainLoss;
+        if (testLoss !== null) b[last] = testLoss;
+        this.plot.setData(this.data as uPlot.AlignedData);
+      }
+      return;
+    }
     xs.push(epoch);
     a.push(trainLoss);
     b.push(testLoss);
@@ -46,6 +61,6 @@ export class LossChart {
       // Dimezza la risoluzione della parte vecchia per restare veloce.
       this.data = this.data.map((arr) => arr.filter((_, i) => i % 2 === 0 || i === arr.length - 1)) as typeof this.data;
     }
-    this.plot.setData(this.data);
+    this.plot.setData(this.data as uPlot.AlignedData);
   }
 }
