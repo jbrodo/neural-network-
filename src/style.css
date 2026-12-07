@@ -408,6 +408,76 @@ button:disabled {
   font-weight: 600;
 }
 
+/* ---- Pagina Iris ---- */
+.iris-main {
+  grid-template-columns: 260px 550px 1fr;
+}
+.sliders {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.slider-row {
+  display: grid;
+  grid-template-columns: 120px 1fr 52px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+.slider-row span:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.plot-wrap {
+  display: grid;
+  grid-template-columns: 16px auto;
+  grid-template-rows: auto 18px;
+  width: max-content;
+}
+.plot-wrap canvas {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.axis-y {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.axis-x {
+  grid-column: 2;
+  font-size: 11px;
+  color: var(--muted);
+  text-align: center;
+}
+.legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+.legend i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 5px;
+}
+.confusion.wide-cells td,
+.confusion.wide-cells th {
+  width: 74px;
+}
+.norm-table {
+  font-size: 13px;
+  border-collapse: collapse;
+}
+.norm-table td,
+.norm-table th {
+  padding: 3px 12px 3px 0;
+  text-align: left;
+}
+
 /* ---- Schermi stretti (telefoni) ---- */
 @media (max-width: 900px) {
   body {
@@ -415,6 +485,7 @@ button:disabled {
   }
   main,
   .mnist-main,
+  .iris-main,
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -442,6 +513,9 @@ button:disabled {
   }
   .hidden-acts {
     grid-template-columns: repeat(16, 1fr);
+  }
+  .slider-row {
+    grid-template-columns: 100px 1fr 48px;
   }
   #boundary {
     max-width: 100%;

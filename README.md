@@ -4,7 +4,7 @@ Una rete neurale scritta da zero in TypeScript, che si allena nel browser mentre
 
 Progetto didattico: niente librerie di machine learning, così ogni passo (forward, backpropagation, discesa del gradiente) è leggibile nel codice.
 
-L'app ha tre pagine: **Piano 2D** (`index.html`), **Cifre (MNIST)** (`mnist.html`) e **Moda (Fashion-MNIST)** (`fashion.html`).
+L'app ha quattro pagine: **Piano 2D** (`index.html`), **Cifre (MNIST)** (`mnist.html`), **Moda (Fashion-MNIST)** (`fashion.html`) e **Fiori (Iris)** (`iris.html`).
 
 ## Avvio
 
@@ -43,6 +43,17 @@ La stessa rete, con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite c
 
 [Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist) di Zalando Research ha lo stesso formato di MNIST (immagini 28 × 28, 10 classi) ma mostra magliette, pantaloni, maglioni, vestiti, cappotti, sandali, camicie, sneaker, borse e stivaletti. La pagina `fashion.html` usa lo stesso codice di quella delle cifre (`<body data-dataset="fashion">`) e lo stesso motore CPU/GPU. È un problema più difficile: con i valori predefiniti la rete arriva a circa l'84% sul test, e la matrice di confusione mostra che gli errori sono quasi tutti tra camicia, maglietta, maglione e cappotto. Il repo include 10.000 immagini di addestramento e 3.000 di test (circa 5,5 MB). In entrambe le pagine *Immagine di test a caso* mette nel riquadro un'immagine vera del test.
 
+## Fiori di iris
+
+Il dataset Iris di Fisher (1936), 150 fiori di tre specie con quattro misure in centimetri, è il classico esempio di dati tabellari. La pagina `iris.html` allena una rete 4 → 5 → 3 (softmax) nel thread principale, perché è minuscola, e mostra:
+
+- il grafo della rete, con i neuroni disegnati sul piano di due misure a scelta (le altre due restano alla media);
+- il piano delle due misure colorato con la specie prevista, con i fiori di train e test e gli errori segnati con ×;
+- quattro cursori per inventare un fiore e vedere le probabilità delle tre specie (la stella gialla sul piano);
+- la standardizzazione delle misure, (x − media) / deviazione calcolate sul train, spiegata con i valori veri.
+
+I dati sono in `src/iris/data.ts` (fonte: UCI, tramite scikit-learn).
+
 ### Allenamento sulla GPU (WebGPU)
 
 Se il browser supporta WebGPU (Chrome, Edge, Firefox e Safari recenti), la pagina MNIST allena la rete sulla scheda grafica con shader scritti a mano in WGSL (`src/gpu/kernels.ts`). Un passo di allenamento è una sequenza di kernel, ognuno con un thread per ogni numero da calcolare:
@@ -68,6 +79,7 @@ Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU 
 | `src/ui` | Pannello dei parametri (lil-gui) e testi del passo per passo. |
 | `src/gpu` | Shader WGSL e motore di allenamento WebGPU. |
 | `src/mnist` | Pagine MNIST e Fashion-MNIST: caricamento dei file IDX, worker di allenamento, riquadro di disegno. |
+| `src/iris` | Pagina Iris e dati. |
 | `public/mnist`, `public/fashion` | Sottoinsiemi di MNIST e Fashion-MNIST inclusi nel repo. |
 | `tests` | Gradient check, apprendimento su XOR, dataset. |
 

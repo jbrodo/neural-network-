@@ -74,7 +74,11 @@ export class NetworkView {
     return TOP + Math.max(...this.sizes, 3) * ROW + 6;
   }
 
-  setStructure(sizes: number[], activation: ActivationName): void {
+  setStructure(
+    sizes: number[],
+    activation: ActivationName,
+    opts: { inputLabels?: string[]; inputTitles?: string[]; outputLabel?: string; inputUnit?: string } = {},
+  ): void {
     this.sizes = sizes;
     this.activation = activation;
     const height = this.height();
@@ -88,7 +92,7 @@ export class NetworkView {
     sizes.forEach((n, l) => {
       const [x] = this.pos(l, 0);
       const name = l === 0 ? 'Ingresso' : l === L - 1 ? 'Uscita' : `Nascosto ${l}`;
-      const act = l === 0 ? '' : l === L - 1 ? 'sigmoide' : activation;
+      const act = l === 0 ? '' : l === L - 1 ? (opts.outputLabel ?? 'sigmoide') : activation;
       this.svg
         .append('text')
         .attr('class', 'layer-label')
@@ -100,7 +104,7 @@ export class NetworkView {
         .attr('class', 'layer-sub')
         .attr('x', x)
         .attr('y', 26)
-        .text(act ? `${n} neuroni · ${act}` : `${n} coordinate`);
+        .text(act ? `${n} neuroni · ${act}` : `${n} ${opts.inputUnit ?? 'coordinate'}`);
     });
 
     // Collegamenti
@@ -145,11 +149,11 @@ export class NetworkView {
         if (l === 0) {
           const label = document.createElement('span');
           label.className = 'input-label';
-          label.textContent = j === 0 ? 'x₁' : 'x₂';
+          label.textContent = opts.inputLabels?.[j] ?? (j === 0 ? 'x₁' : 'x₂');
           label.style.left = `${x - NODE / 2 - 22}px`;
           label.style.top = `${y - 8}px`;
           this.nodes.appendChild(label);
-          c.title = j === 0 ? 'x₁: coordinata orizzontale' : 'x₂: coordinata verticale';
+          c.title = opts.inputTitles?.[j] ?? (j === 0 ? 'x₁: coordinata orizzontale' : 'x₂: coordinata verticale');
         }
         const v = document.createElement('span');
         v.className = 'node-value';
