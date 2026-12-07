@@ -16,6 +16,10 @@ npm run build    # versione statica in dist/
 npm run mnist    # (facoltativo) riscarica MNIST; es. `npm run mnist -- 60000 10000` per il set completo
 ```
 
+## Pubblicazione su GitHub Pages
+
+Il workflow `.github/workflows/pages.yml` costruisce e pubblica l'app a ogni push su `main`. Va attivato una volta in **Settings → Pages → Build and deployment → Source: GitHub Actions**. Per un repo privato GitHub Pages richiede un piano a pagamento (Pro, Team o Enterprise); altrimenti il repo deve essere pubblico. L'app usa percorsi relativi (`base: './'` in `vite.config.ts`), quindi funziona anche sotto `https://<utente>.github.io/neural-network-/`.
+
 ## Cosa si vede
 
 - **La rete**: ogni quadratino è un neurone e mostra la sua uscita su tutto il piano. Le linee sono i pesi: spessore = intensità, blu = positivo, arancio = negativo. Passando il mouse su un neurone lo vedi in grande.
