@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale che impara una curva</title>
+  </head>
+  <body>
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html" class="active">Curva (regressione)</a></nav>
+      <h1>Imparare una curva (regressione)</h1>
+      <p>Qui la rete non sceglie una classe: deve indovinare un numero. Riceve x tra −1 e 1 e restituisce y, imparando da pochi punti rumorosi. L'uscita è lineare e la perdita è l'errore quadratico medio. Guarda come la curva arancio si piega fino a seguire i punti.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="step">⏭ Un'epoca</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Errore quadratico train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Errore quadratico test</dt><dd id="test-loss">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="reg-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>La curva</h2>
+        <canvas id="curve"></canvas>
+        <p id="curve-caption" class="hint"></p>
+        <h2>Errore</h2>
+        <div id="loss"></div>
+      </section>
+
+      <section class="panel">
+        <h2>La rete</h2>
+        <div id="network"></div>
+        <p class="hint">Ogni quadratino è l'uscita di un neurone al variare di x, da sinistra (−1) a destra (1). Passa il mouse su un neurone nascosto per vedere la sua curva.</p>
+      </section>
+    </main>
+
+    <details class="explain">
+      <summary>Cosa provare</summary>
+      <ul>
+        <li><b>Gradino</b> con tanh: ogni neurone è già una piccola "S", quindi bastano pochi neuroni. Con ReLU la curva diventa una spezzata: ogni neurone aggiunge un angolo.</li>
+        <li><b>Nessuno strato nascosto</b> (campo vuoto): la rete è solo una retta, y = w·x + b. Qualunque curva diventa una retta.</li>
+        <li><b>Overfitting</b>: 15 punti, rumore 0,3 e strati "16, 16". La curva passa vicino a ogni punto di train ma fa onde inutili, e l'errore di test risale. La regolarizzazione L2 la ammorbidisce.</li>
+        <li><b>Onda smorzata</b>: serve più capacità; prova "16, 16" con tanh e pazienza.</li>
+      </ul>
+    </details>
+
+    <script type="module" src="/src/regression/main.ts"></script>
+  </body>
+</html>

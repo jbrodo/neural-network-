@@ -157,3 +157,48 @@ describe('softmax a più classi', () => {
     expect(evaluate(net, data).accuracy).toBeGreaterThan(0.95);
   });
 });
+
+describe('regressione', () => {
+  it('backpropagation coincide con il gradiente numerico', () => {
+    const rng = createRng(21);
+    const net = new MLP([1, 6, 4, 1], 'tanh', rng, { regression: true });
+    const x = [0.37];
+    const y = -0.8;
+    const loss = () => net.lossOf(net.output(x), y);
+    const grads = net.createGradients();
+    net.backward(net.forward(x), y, grads, net.createDeltas());
+    const eps = 1e-2;
+    net.layers.forEach((layer, l) => {
+      for (let k = 0; k < layer.W.length; k++) {
+        const orig = layer.W[k];
+        layer.W[k] = orig + eps;
+        const up = loss();
+        layer.W[k] = orig - eps;
+        const down = loss();
+        layer.W[k] = orig;
+        const numeric = (up - down) / (2 * eps);
+        expect(Math.abs(grads.W[l][k] - numeric)).toBeLessThan(2e-3 + 2e-2 * Math.abs(numeric));
+      }
+    });
+  });
+
+  it('impara una sinusoide', () => {
+    const rng = createRng(4);
+    const n = 100;
+    const x = Float32Array.from({ length: n }, (_, i) => -1 + (2 * i) / (n - 1));
+    const y = x.map((v) => Math.sin(Math.PI * v));
+    const data = { n, dim: 1, x, y };
+    const net = new MLP([1, 16, 16, 1], 'tanh', rng, { regression: true });
+    const tr = new Trainer(net, data, { learningRate: 0.01, batchSize: 16, optimizer: 'adam', l2: 0 }, rng);
+    for (let e = 0; e < 300; e++) tr.runEpoch();
+    expect(evaluate(net, data).loss).toBeLessThan(0.005);
+  });
+});
+
+describe('iris', async () => {
+  const { IRIS } = await import('../src/iris/data');
+  it('ha 150 fiori, 50 per specie', () => {
+    expect(IRIS.length).toBe(150);
+    for (let s = 0; s < 3; s++) expect(IRIS.filter((r) => r[4] === s).length).toBe(50);
+  });
+});

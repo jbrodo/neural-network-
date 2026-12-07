@@ -478,6 +478,20 @@ button:disabled {
   text-align: left;
 }
 
+/* ---- Pagina regressione ---- */
+.reg-main {
+  grid-template-columns: 260px 630px minmax(0, 1fr);
+}
+.reg-main .panel,
+.iris-main .panel {
+  overflow-x: auto;
+}
+#curve {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
 /* ---- Schermi stretti (telefoni) ---- */
 @media (max-width: 900px) {
   body {
@@ -486,6 +500,7 @@ button:disabled {
   main,
   .mnist-main,
   .iris-main,
+  .reg-main,
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -517,7 +532,8 @@ button:disabled {
   .slider-row {
     grid-template-columns: 100px 1fr 48px;
   }
-  #boundary {
+  #boundary,
+  #curve {
     max-width: 100%;
     height: auto !important;
   }

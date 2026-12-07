@@ -31,25 +31,30 @@ export interface Gradients {
  * Percettrone multistrato per classificazione.
  * Gli strati nascosti usano l'attivazione scelta. Per l'uscita:
  * - un solo neurone: sigmoide (probabilità della classe 1) con entropia incrociata binaria, y ∈ {0, 1};
- * - più neuroni: softmax (una probabilità per classe) con entropia incrociata, y = indice della classe.
+ * - più neuroni: softmax (una probabilità per classe) con entropia incrociata, y = indice della classe;
+ * - regressione (opts.regression): uscita lineare con errore quadratico ½(a − y)², y = valore reale.
  */
 export class MLP {
   readonly layers: Layer[] = [];
   /** true se l'uscita ha più classi e usa la softmax. */
   readonly softmax: boolean;
+  /** true per la regressione: uscita lineare e errore quadratico medio. */
+  readonly regression: boolean;
 
   constructor(
     readonly sizes: number[],
     readonly hiddenActivation: ActivationName,
     rng: Rng,
+    opts: { regression?: boolean } = {},
   ) {
     if (sizes.length < 2) throw new Error('Servono almeno ingresso e uscita');
-    this.softmax = sizes[sizes.length - 1] > 1;
+    this.regression = opts.regression ?? false;
+    this.softmax = !this.regression && sizes[sizes.length - 1] > 1;
     for (let l = 1; l < sizes.length; l++) {
       const nIn = sizes[l - 1];
       const nOut = sizes[l];
       const isOutput = l === sizes.length - 1;
-      const act = ACTIVATIONS[isOutput ? (this.softmax ? 'linear' : 'sigmoid') : hiddenActivation];
+      const act = ACTIVATIONS[isOutput ? (this.softmax || this.regression ? 'linear' : 'sigmoid') : hiddenActivation];
       // Inizializzazione: Xavier per tanh/sigmoide/lineare, He per ReLU.
       const std = act.name === 'relu' ? Math.sqrt(2 / nIn) : Math.sqrt(1 / nIn);
       const W = new Float32Array(nOut * nIn);
@@ -94,6 +99,7 @@ export class MLP {
 
   /** Perdita di un esempio data l'uscita della rete. */
   lossOf(out: Float32Array, y: number): number {
+    if (this.regression) return 0.5 * (out[0] - y) ** 2;
     return this.softmax ? -Math.log(Math.max(1e-7, out[y])) : binaryCrossEntropy(out[0], y);
   }
 
@@ -121,6 +127,7 @@ export class MLP {
     const L = this.layers.length;
     const out = cache.a[L];
     const dOut = deltas[L - 1];
+    // Anche con uscita lineare ed errore quadratico ½(a − y)² la derivata è a − y.
     if (this.softmax) for (let j = 0; j < out.length; j++) dOut[j] = out[j] - (j === y ? 1 : 0);
     else dOut[0] = out[0] - y;
 

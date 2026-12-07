@@ -47,10 +47,12 @@ export class NetworkView {
   private selected: NeuronRef | null = null;
   private labelEls: HTMLSpanElement[][] = [];
   private overlay: StepOverlay | null = null;
+  private outputActivation: ActivationName = 'sigmoid';
   onHover: (n: NeuronRef | null) => void = () => {};
 
   constructor(private readonly container: HTMLElement, private readonly width: number) {
     container.classList.add('network');
+    container.style.width = `${width}px`;
     this.svg = d3.select(container).append('svg').attr('class', 'links');
     this.nodes = document.createElement('div');
     this.nodes.className = 'nodes';
@@ -77,9 +79,17 @@ export class NetworkView {
   setStructure(
     sizes: number[],
     activation: ActivationName,
-    opts: { inputLabels?: string[]; inputTitles?: string[]; outputLabel?: string; inputUnit?: string } = {},
+    opts: {
+      inputLabels?: string[];
+      inputTitles?: string[];
+      outputLabel?: string;
+      inputUnit?: string;
+      /** Attivazione d'uscita, per scegliere come colorare i neuroni d'uscita. */
+      outputActivation?: ActivationName;
+    } = {},
   ): void {
     this.sizes = sizes;
+    this.outputActivation = opts.outputActivation ?? 'sigmoid';
     this.activation = activation;
     const height = this.height();
     this.container.style.height = `${height}px`;
@@ -236,7 +246,7 @@ export class NetworkView {
     let k = 0;
     const L = this.sizes.length;
     for (let l = 1; l < L; l++) {
-      const act = l === L - 1 ? 'sigmoid' : this.activation;
+      const act = l === L - 1 ? this.outputActivation : this.activation;
       for (let j = 0; j < this.sizes[l]; j++, k++) {
         const values = grid.subarray(k * cells, (k + 1) * cells);
         paintGrid(this.ctxs[l][j], values, G, normalizer(act, values));
