@@ -12,6 +12,8 @@ export class BoundaryView {
   private train: Dataset | null = null;
   private test: Dataset | null = null;
   showTest = false;
+  /** Punto evidenziato dall'animazione passo per passo. */
+  highlight: [number, number] | null = null;
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly size: number) {
     this.ctx = setupCanvas(canvas, size, size);
@@ -54,5 +56,14 @@ export class BoundaryView {
     };
     drawSet(this.train, false);
     if (this.showTest) drawSet(this.test, true);
+
+    if (this.highlight) {
+      const [hx, hy] = this.highlight;
+      ctx.beginPath();
+      ctx.arc(toPx(hx), toPy(hy), 9 * dpr, 0, 2 * Math.PI);
+      ctx.lineWidth = 2.5 * dpr;
+      ctx.strokeStyle = '#111';
+      ctx.stroke();
+    }
   }
 }

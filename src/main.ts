@@ -5,6 +5,10 @@ import { LossChart } from './viz/lossChart';
 import { NetworkView, type NeuronRef } from './viz/network';
 import { DEFAULT_STATE, buildControls, toConfig, toLive } from './ui/controls';
 import { GRID_SIZE, type FromWorker, type SnapshotMessage, type ToWorker } from './train/protocol';
+import { StepThrough } from './nn/stepper';
+import { describePhase } from './ui/stepPanel';
+import type { Dataset } from './data/datasets';
+import type { ActivationName } from './nn/activations';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 
@@ -34,6 +38,9 @@ let latest: SnapshotMessage | null = null;
 let chartPending = false;
 let dirty = false;
 let playing = false;
+let trainSet: Dataset | null = null;
+let sizes: number[] = [];
+let activation: ActivationName = 'tanh';
 
 worker.onmessage = (e: MessageEvent<FromWorker>) => {
   const msg = e.data;
@@ -41,8 +48,16 @@ worker.onmessage = (e: MessageEvent<FromWorker>) => {
     network.setStructure(msg.sizes, msg.activation);
     boundary.setData(msg.train, msg.test);
     chart.reset();
+    trainSet = msg.train;
+    sizes = msg.sizes;
+    activation = msg.activation;
+    exitStep();
   } else {
     latest = msg;
+    if (awaitingWeights) {
+      awaitingWeights = false;
+      startStep();
+    }
     chartPending = true;
     dirty = true;
     setPlaying(msg.playing);
@@ -69,14 +84,89 @@ buildControls($('#controls'), state, {
 });
 
 playBtn.onclick = () => {
+  if (!playing) exitStep();
   setPlaying(!playing);
   send({ type: playing ? 'play' : 'pause' });
 };
 stepBtn.onclick = () => {
+  exitStep();
   setPlaying(false);
   send({ type: 'step' });
 };
 resetBtn.onclick = reset;
+
+// ---- Passo per passo: un solo esempio attraverso forward, perdita, backprop e aggiornamento ----
+const stepBody = $('#step-body');
+const stepTitle = $('#step-title');
+const stepText = $('#step-text');
+const stepProgress = $('#step-progress');
+const stepPrev = $<HTMLButtonElement>('#step-prev');
+const stepNext = $<HTMLButtonElement>('#step-next');
+let stepper: StepThrough | null = null;
+let phaseIdx = 0;
+
+function startStep(): void {
+  if (!latest || !trainSet || trainSet.n === 0) return;
+  if (playing) {
+    setPlaying(false);
+    send({ type: 'pause' });
+  }
+  const i = Math.floor(Math.random() * trainSet.n);
+  stepper = new StepThrough(
+    sizes,
+    activation,
+    latest.weights,
+    [trainSet.x[2 * i], trainSet.x[2 * i + 1]],
+    trainSet.y[i],
+    state.learningRate,
+  );
+  phaseIdx = 0;
+  stepBody.hidden = false;
+  showPhase();
+}
+
+function showPhase(): void {
+  if (!stepper) return;
+  const phase = stepper.phases[phaseIdx];
+  const view = describePhase(stepper, phase);
+  stepTitle.textContent = view.title;
+  stepText.innerHTML = view.html;
+  stepProgress.textContent = `${phaseIdx + 1} / ${stepper.phases.length}`;
+  stepPrev.disabled = phaseIdx === 0;
+  stepNext.textContent = phase.kind === 'update' ? '✓ Applica' : 'Avanti ▶';
+  network.setOverlay(view.overlay);
+  boundary.highlight = stepper.x;
+  dirty = true;
+}
+
+function exitStep(): void {
+  stepper = null;
+  stepBody.hidden = true;
+  network.setOverlay(null);
+  boundary.highlight = null;
+  dirty = true;
+}
+
+$<HTMLButtonElement>('#step-start').onclick = startStep;
+$<HTMLButtonElement>('#step-exit').onclick = exitStep;
+stepPrev.onclick = () => {
+  if (stepper && phaseIdx > 0) {
+    phaseIdx--;
+    showPhase();
+  }
+};
+stepNext.onclick = () => {
+  if (!stepper) return;
+  if (phaseIdx < stepper.phases.length - 1) {
+    phaseIdx++;
+    showPhase();
+  } else {
+    // Applica l'aggiornamento e passa a un nuovo esempio con i pesi appena aggiornati.
+    send({ type: 'setWeights', weights: stepper.updated });
+    awaitingWeights = true;
+  }
+};
+let awaitingWeights = false;
 network.onHover = () => (dirty = true);
 
 function describe(n: NeuronRef | null, L: number): string {

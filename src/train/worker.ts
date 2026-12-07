@@ -55,6 +55,17 @@ self.onmessage = (e: MessageEvent<ToWorker>) => {
       if (timer) clearTimeout(timer);
       sendSnapshot();
       break;
+    case 'setWeights':
+      model?.layers.forEach((layer, l) => {
+        layer.W.set(msg.weights[l].W);
+        layer.b.set(msg.weights[l].b);
+      });
+      if (trainer) {
+        trainer.samplesSeen += 1;
+        trainer.steps += 1;
+      }
+      sendSnapshot();
+      break;
     case 'step':
       playing = false;
       if (timer) clearTimeout(timer);

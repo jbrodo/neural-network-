@@ -16,6 +16,19 @@ interface Edge {
   j: number;
 }
 
+/** Sovrapposizione per l'animazione passo per passo. */
+export interface StepOverlay {
+  /** Testo sotto ogni neurone, per strato; null = nessuna etichetta. */
+  labels: (string | null)[][];
+  /** Classe CSS dell'etichetta per strato: 'value' (uscita a) o 'delta' (errore δ). */
+  labelKinds: ('value' | 'delta' | null)[];
+  /** Indici degli strati di pesi evidenziati (l = pesi tra strato l e l + 1). */
+  activeWeights: number[];
+  /** Se presenti, spessore e colore dei collegamenti seguono questi valori (es. gradienti). */
+  edgeValues?: (Float32Array | null)[];
+  edgeLabel?: string;
+}
+
 const NODE = 40;
 const ROW = 58;
 const TOP = 34;
@@ -32,6 +45,8 @@ export class NetworkView {
   private sizes: number[] = [];
   private activation: ActivationName = 'tanh';
   private selected: NeuronRef | null = null;
+  private labelEls: HTMLSpanElement[][] = [];
+  private overlay: StepOverlay | null = null;
   onHover: (n: NeuronRef | null) => void = () => {};
 
   constructor(private readonly container: HTMLElement, private readonly width: number) {
@@ -111,9 +126,12 @@ export class NetworkView {
     // Neuroni
     this.ctxs = [];
     this.nodeEls = [];
+    this.labelEls = [];
+    this.overlay = null;
     sizes.forEach((n, l) => {
       const row: CanvasRenderingContext2D[] = [];
       const els: HTMLCanvasElement[] = [];
+      const labels: HTMLSpanElement[] = [];
       for (let j = 0; j < n; j++) {
         const [x, y] = this.pos(l, j);
         const c = document.createElement('canvas');
@@ -133,11 +151,18 @@ export class NetworkView {
           this.nodes.appendChild(label);
           c.title = j === 0 ? 'x₁: coordinata orizzontale' : 'x₂: coordinata verticale';
         }
+        const v = document.createElement('span');
+        v.className = 'node-value';
+        v.style.left = `${x - 30}px`;
+        v.style.top = `${y + NODE / 2 + 1}px`;
+        this.nodes.appendChild(v);
+        labels.push(v);
         row.push(ctx);
         els.push(c);
       }
       this.ctxs.push(row);
       this.nodeEls.push(els);
+      this.labelEls.push(labels);
     });
   }
 
@@ -151,6 +176,10 @@ export class NetworkView {
     this.onHover(n);
   }
 
+  setOverlay(o: StepOverlay | null): void {
+    this.overlay = o;
+  }
+
   get hovered(): NeuronRef | null {
     return this.selected;
   }
@@ -160,19 +189,43 @@ export class NetworkView {
     const { weights, gridSize: G, grid } = snap;
     const cells = G * G;
 
+    const ov = this.overlay;
+    // Con i gradienti in sovrapposizione, li scaliamo sul più grande per renderli visibili.
+    let gMax = 0;
+    ov?.edgeValues?.forEach((g) => g?.forEach((v) => (gMax = Math.max(gMax, Math.abs(v)))));
     this.svg
       .selectAll<SVGPathElement, Edge>('path.link')
       .each(function (e) {
         const lw = weights[e.l];
         const nIn = lw.W.length / lw.b.length;
-        const w = lw.W[e.j * nIn + e.i];
-        const abs = Math.abs(w);
+        const k = e.j * nIn + e.i;
+        const override = ov?.edgeValues?.[e.l];
         const el = d3.select(this);
-        el.attr('stroke', w >= 0 ? POS_CSS : NEG_CSS)
-          .attr('stroke-width', Math.min(9, 0.4 + abs * 2.2))
-          .attr('stroke-opacity', Math.min(0.95, 0.2 + abs * 0.6));
-        el.select('title').text(`peso = ${w.toFixed(3)}`);
+        if (override) {
+          const g = override[k];
+          const rel = gMax > 0 ? Math.abs(g) / gMax : 0;
+          el.attr('stroke', g >= 0 ? POS_CSS : NEG_CSS)
+            .attr('stroke-width', 0.6 + rel * 7)
+            .attr('stroke-opacity', 0.25 + rel * 0.7);
+          el.select('title').text(`${ov?.edgeLabel ?? 'valore'} = ${g.toFixed(4)} · peso = ${lw.W[k].toFixed(3)}`);
+        } else {
+          const w = lw.W[k];
+          const abs = Math.abs(w);
+          el.attr('stroke', w >= 0 ? POS_CSS : NEG_CSS)
+            .attr('stroke-width', Math.min(9, 0.4 + abs * 2.2))
+            .attr('stroke-opacity', Math.min(0.95, 0.2 + abs * 0.6));
+          el.select('title').text(`peso = ${w.toFixed(3)}`);
+        }
+        el.classed('faded', ov !== null && !ov.activeWeights.includes(e.l));
       });
+
+    this.labelEls.forEach((row, l) =>
+      row.forEach((el, j) => {
+        const text = ov?.labels[l]?.[j] ?? null;
+        el.textContent = text ?? '';
+        el.className = `node-value ${ov?.labelKinds[l] ?? ''}`;
+      }),
+    );
 
     this.ctxs[0].forEach((ctx, j) => paintGrid(ctx, inputGrids[j], G, (v) => v));
 

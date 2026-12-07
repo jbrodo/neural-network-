@@ -24,7 +24,8 @@ export type ToWorker =
   | { type: 'params'; params: LiveParams }
   | { type: 'play' }
   | { type: 'pause' }
-  | { type: 'step' };
+  | { type: 'step' }
+  | { type: 'setWeights'; weights: { W: Float32Array; b: Float32Array }[] };
 
 export interface DataMessage {
   type: 'data';

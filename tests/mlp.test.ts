@@ -88,3 +88,26 @@ describe('dataset', () => {
     expect(Array.from(a.x)).toEqual(Array.from(b.x));
   });
 });
+
+describe('passo per passo', async () => {
+  const { StepThrough } = await import('../src/nn/stepper');
+  it('ha le fasi nell\'ordine giusto e aggiorna come SGD con batch 1', () => {
+    const rng = createRng(11);
+    const net = new MLP([2, 3, 2, 1], 'tanh', rng);
+    const weights = net.layers.map((l) => ({ W: l.W.slice(), b: l.b.slice() }));
+    const st = new StepThrough([2, 3, 2, 1], 'tanh', weights, [0.4, -0.2], 1, 0.5);
+    expect(st.phases.map((p) => p.kind + ('layer' in p ? p.layer : ''))).toEqual([
+      'forward1', 'forward2', 'forward3', 'loss', 'backward3', 'backward2', 'backward1', 'update',
+    ]);
+    expect(st.prediction).toBeCloseTo(net.predict([0.4, -0.2]), 6);
+    // Stesso aggiornamento del Trainer con un solo esempio e SGD
+    const data = { n: 1, dim: 2, x: new Float32Array([0.4, -0.2]), y: new Float32Array([1]) };
+    const tr = new Trainer(net, data, { learningRate: 0.5, batchSize: 1, optimizer: 'sgd', l2: 0 }, rng);
+    tr.step();
+    net.layers.forEach((l, i) => {
+      Array.from(l.W).forEach((w, k) => expect(st.updated[i].W[k]).toBeCloseTo(w, 5));
+      Array.from(l.b).forEach((b, k) => expect(st.updated[i].b[k]).toBeCloseTo(b, 5));
+    });
+    expect(binaryCrossEntropy(net.predict([0.4, -0.2]), 1)).toBeLessThan(st.loss);
+  });
+});
