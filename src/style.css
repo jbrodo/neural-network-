@@ -406,3 +406,44 @@ button:disabled {
   color: #b0391b;
   font-weight: 600;
 }
+
+/* ---- Schermi stretti (telefoni) ---- */
+@media (max-width: 900px) {
+  body {
+    padding: 12px 12px 32px;
+  }
+  main,
+  .mnist-main,
+  .row2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  main > .panel:last-child {
+    grid-column: auto;
+  }
+  /* Grafo, grafici e tabelle hanno una larghezza fissa: si scorrono in orizzontale. */
+  .panel {
+    overflow-x: auto;
+  }
+  #controls .lil-gui {
+    width: 100% !important;
+  }
+  .stats {
+    margin: 4px 0 0;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    width: 100%;
+  }
+  .stats div {
+    text-align: left;
+  }
+  .draw-row {
+    flex-wrap: wrap;
+  }
+  .hidden-acts {
+    grid-template-columns: repeat(16, 1fr);
+  }
+  #boundary {
+    max-width: 100%;
+    height: auto !important;
+  }
+}
