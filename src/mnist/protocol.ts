@@ -19,7 +19,11 @@ export type ToMnistWorker =
   | { type: 'reset'; config: MnistConfig; params: MnistParams }
   | { type: 'params'; params: MnistParams }
   | { type: 'play' }
-  | { type: 'pause' };
+  | { type: 'pause' }
+  | { type: 'engine'; engine: Engine };
+
+/** Dove gira l'allenamento. */
+export type Engine = 'cpu' | 'gpu';
 
 export interface Weights {
   W: Float32Array;
@@ -31,6 +35,11 @@ export type FromMnistWorker =
   | { type: 'ready'; trainCount: number; testImages: Uint8Array; testLabels: Uint8Array }
   | { type: 'error'; message: string }
   | { type: 'model'; sizes: number[]; activation: ActivationName }
+  /** Esito della richiesta di una GPU all'avvio. */
+  | { type: 'gpu'; available: boolean; info: string }
+  /** Verifica: un passo SGD sulla GPU e lo stesso passo sulla CPU, differenza massima tra i pesi ottenuti. */
+  | { type: 'gpuCheck'; maxDiff: number }
+  | { type: 'engine'; engine: Engine }
   /** Inviato alcune volte al secondo durante l'allenamento. */
   | {
       type: 'progress';
@@ -40,6 +49,9 @@ export type FromMnistWorker =
       /** Media mobile su gli ultimi batch. */
       trainLoss: number;
       trainAcc: number;
+      /** Esempi elaborati al secondo dall'ultimo aggiornamento. */
+      samplesPerSec: number;
+      engine: Engine;
       weights: Weights[];
     }
   /** Valutazione sull'intero set di test, ogni qualche secondo. */

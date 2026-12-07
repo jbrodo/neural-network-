@@ -9,13 +9,15 @@
     <header>
       <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html" class="active">Cifre (MNIST)</a></nav>
       <h1>Cifre scritte a mano</h1>
-      <p>La stessa rete scritta da zero, ora con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite, una per cifra. Allenala, poi disegna una cifra e guarda cosa ne pensa.</p>
+      <p>La stessa rete scritta da zero, ora con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite, una per cifra. Allenala, poi disegna una cifra e guarda cosa ne pensa. Se il browser supporta WebGPU, l'allenamento gira sulla scheda grafica.</p>
     </header>
 
     <section class="toolbar">
       <button id="play" class="primary" disabled>Caricamento…</button>
       <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
       <dl class="stats">
+        <div><dt>Motore</dt><dd id="engine">CPU</dd></div>
+        <div><dt>Esempi/s</dt><dd id="speed">–</dd></div>
         <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
         <div><dt>Passi</dt><dd id="steps">0</dd></div>
         <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>

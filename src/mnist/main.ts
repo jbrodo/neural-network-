@@ -9,7 +9,7 @@ import { paintGrid } from '../viz/heatmap';
 import { NEG, POS } from '../viz/colors';
 import { DrawPad, paintDigit } from './draw';
 import { PIXELS, SIDE } from './data';
-import type { FromMnistWorker, MnistConfig, MnistParams, ToMnistWorker, Weights } from './protocol';
+import type { Engine, FromMnistWorker, MnistConfig, MnistParams, ToMnistWorker, Weights } from './protocol';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
 const MAX_WEIGHT_IMAGES = 64;
@@ -22,11 +22,12 @@ const state = {
   optimizer: 'adam' as OptimizerName,
   l2: 0,
   seed: 1,
+  engine: 'cpu' as Engine,
 };
 
 function parseHidden(text: string): number[] | null {
   const parts = text.trim().split(/[,\s]+/).filter(Boolean).map(Number);
-  if (parts.length < 1 || parts.length > 3 || parts.some((n) => !Number.isInteger(n) || n < 1 || n > 256)) return null;
+  if (parts.length < 1 || parts.length > 3 || parts.some((n) => !Number.isInteger(n) || n < 1 || n > 512)) return null;
   return parts;
 }
 const config = (): MnistConfig => ({ hidden: parseHidden(state.hidden) ?? [64], activation: state.activation, seed: state.seed });
@@ -61,12 +62,21 @@ net.add(state, 'activation', { ReLU: 'relu', tanh: 'tanh', sigmoide: 'sigmoid' }
 const tr = gui.addFolder('Allenamento');
 const live = () => send({ type: 'params', params: params() });
 tr.add(state, 'learningRate', [0.0001, 0.0003, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3]).name('Learning rate').onChange(live);
-tr.add(state, 'batchSize', 1, 128, 1).name('Batch').onChange(live);
+tr.add(state, 'batchSize', 1, 512, 1).name('Batch').onChange(live);
 tr.add(state, 'optimizer', { Adam: 'adam', SGD: 'sgd' }).name('Ottimizzatore').onChange(live);
 tr.add(state, 'l2', [0, 0.0001, 0.001, 0.01]).name('Regolarizz. L2').onChange(live);
+const engineCtl = gui
+  .add(state, 'engine', { CPU: 'cpu', 'GPU (WebGPU)': 'gpu' })
+  .name('Motore')
+  .onChange((v: Engine) => send({ type: 'engine', engine: v }))
+  .disable();
+const gpuInfoEl = document.createElement('p');
+gpuInfoEl.className = 'hint gpu-info';
+$('#controls').appendChild(gpuInfoEl);
 const tip = document.createElement('p');
 tip.className = 'hint';
-tip.textContent = "Con SGD prova learning rate 0.1. Con un po' di regolarizzazione L2 (0.001) le immagini dei pesi diventano più pulite.";
+tip.textContent =
+  "Con SGD prova learning rate 0.1. Con un po' di regolarizzazione L2 (0.001) le immagini dei pesi diventano più pulite. Per vedere la differenza tra CPU e GPU prova 512 neuroni e batch 256, poi cambia motore e guarda gli esempi al secondo.";
 $('#controls').appendChild(tip);
 
 function reset(): void {
@@ -198,6 +208,42 @@ worker.onmessage = (e: MessageEvent<FromMnistWorker>) => {
       statusEl.textContent = `Errore nel caricamento dei dati: ${msg.message}`;
       playBtn.textContent = 'Errore';
       break;
+    case 'gpu':
+      if (msg.available) {
+        engineCtl.enable();
+        gpuInfoEl.textContent = `GPU trovata: ${msg.info}.`;
+        if (state.engine === 'cpu' && !gpuInfoEl.dataset.init) {
+          state.engine = 'gpu';
+          engineCtl.updateDisplay();
+          send({ type: 'engine', engine: 'gpu' });
+        }
+        gpuInfoEl.dataset.init = '1';
+      } else {
+        engineCtl.disable();
+        if (state.engine === 'gpu') {
+          state.engine = 'cpu';
+          engineCtl.updateDisplay();
+          send({ type: 'engine', engine: 'cpu' });
+        }
+        gpuInfoEl.textContent = `WebGPU non disponibile: ${msg.info} Si usa la CPU.`;
+      }
+      break;
+    case 'gpuCheck': {
+      const ok = msg.maxDiff < 1e-4;
+      const check = document.createElement('span');
+      check.className = ok ? 'ok' : 'bad';
+      check.textContent = ok
+        ? ` Verifica: un passo sulla GPU e lo stesso passo sulla CPU danno gli stessi pesi (differenza massima ${msg.maxDiff.toExponential(1)}).`
+        : ` Attenzione: GPU e CPU danno pesi diversi (differenza massima ${msg.maxDiff.toExponential(1)}).`;
+      gpuInfoEl.querySelector('span')?.remove();
+      gpuInfoEl.appendChild(check);
+      break;
+    }
+    case 'engine':
+      state.engine = msg.engine;
+      engineCtl.updateDisplay();
+      $('#engine').textContent = msg.engine === 'gpu' ? 'GPU' : 'CPU';
+      break;
     case 'model':
       buildModelViews(msg.sizes, msg.activation);
       break;
@@ -206,6 +252,8 @@ worker.onmessage = (e: MessageEvent<FromMnistWorker>) => {
       dirtyWeights = true;
       $('#epoch').textContent = msg.epoch.toFixed(2);
       $('#steps').textContent = msg.steps.toLocaleString('it');
+      $('#engine').textContent = msg.engine === 'gpu' ? 'GPU' : 'CPU';
+      if (msg.playing) $('#speed').textContent = Math.round(msg.samplesPerSec).toLocaleString('it');
       if (!Number.isNaN(msg.trainLoss)) {
         $('#train-loss').textContent = msg.trainLoss.toFixed(3);
         $('#train-acc').textContent = `${(msg.trainAcc * 100).toFixed(1)}%`;
