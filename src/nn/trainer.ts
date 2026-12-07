@@ -1,4 +1,4 @@
-import { binaryCrossEntropy, type MLP } from './mlp';
+import type { MLP } from './mlp';
 import { createOptimizer, type Optimizer, type OptimizerName } from './optimizer';
 import type { Dataset } from '../data/datasets';
 import { shuffle, type Rng } from '../util/random';
@@ -29,6 +29,8 @@ export class Trainer {
   /** Esempi visti dall'inizio, per calcolare le epoche. */
   samplesSeen = 0;
   steps = 0;
+  /** Accuratezza sull'ultimo batch, prima dell'aggiornamento. */
+  lastBatchAccuracy = 0;
 
   constructor(
     readonly model: MLP,
@@ -63,6 +65,7 @@ export class Trainer {
     for (const g of grads.b) g.fill(0);
 
     let loss = 0;
+    let correct = 0;
     const x = new Float32Array(data.dim);
     for (let s = 0; s < batch; s++) {
       if (this.cursor >= data.n) {
@@ -72,8 +75,9 @@ export class Trainer {
       const idx = this.order[this.cursor++];
       for (let d = 0; d < data.dim; d++) x[d] = data.x[idx * data.dim + d];
       const y = data.y[idx];
-      model.forward(x, this.cache);
-      loss += binaryCrossEntropy(this.cache.a[this.cache.a.length - 1][0], y);
+      const out = model.output(x, this.cache);
+      loss += model.lossOf(out, y);
+      if (model.classify(out) === y) correct++;
       model.backward(this.cache, y, grads, this.deltas);
     }
 
@@ -82,6 +86,7 @@ export class Trainer {
     for (const g of grads.b) for (let k = 0; k < g.length; k++) g[k] *= inv;
     this.optimizer.apply(model, grads, { learningRate: this.params.learningRate, l2: this.params.l2 });
 
+    this.lastBatchAccuracy = correct / batch;
     this.samplesSeen += batch;
     this.steps++;
     return loss * inv;
@@ -103,9 +108,9 @@ export function evaluate(model: MLP, data: Dataset): Metrics {
   let correct = 0;
   for (let n = 0; n < data.n; n++) {
     for (let d = 0; d < data.dim; d++) x[d] = data.x[n * data.dim + d];
-    const p = model.predict(x, cache);
-    loss += binaryCrossEntropy(p, data.y[n]);
-    if ((p >= 0.5 ? 1 : 0) === data.y[n]) correct++;
+    const out = model.output(x, cache);
+    loss += model.lossOf(out, data.y[n]);
+    if (model.classify(out) === data.y[n]) correct++;
   }
   return { loss: loss / data.n, accuracy: correct / data.n };
 }

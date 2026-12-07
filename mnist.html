@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale su cifre scritte a mano</title>
+  </head>
+  <body class="mnist-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html" class="active">Cifre (MNIST)</a></nav>
+      <h1>Cifre scritte a mano</h1>
+      <p>La stessa rete scritta da zero, ora con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite, una per cifra. Allenala, poi disegna una cifra e guarda cosa ne pensa.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="mnist-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>Disegna una cifra</h2>
+        <div class="draw-row">
+          <div>
+            <canvas id="pad" class="pad"></canvas>
+            <button id="clear">Cancella</button>
+          </div>
+          <div class="seen">
+            <span class="label">Cosa vede la rete (28 × 28)</span>
+            <canvas id="seen" width="28" height="28"></canvas>
+            <span class="label">Probabilità</span>
+            <div id="probs" class="probs"></div>
+          </div>
+        </div>
+        <span class="label">Attivazioni del primo strato nascosto per il tuo disegno</span>
+        <div id="hidden-acts" class="hidden-acts"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+        <h2>Accuratezza</h2>
+        <div id="acc"></div>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Cosa guarda ogni neurone del primo strato</h2>
+      <p class="hint" style="min-height: 0">Ogni quadrato sono i 784 pesi di un neurone, disposti come l'immagine: blu dove un pixel acceso lo attiva, arancio dove lo spegne. All'inizio sono rumore; con l'allenamento compaiono tratti e pezzi di cifre. Con un disegno nel riquadro, i neuroni più attivi sono cerchiati.</p>
+      <div id="weights" class="weights"></div>
+    </section>
+
+    <div class="row2">
+      <section class="panel">
+        <h2>Matrice di confusione (test)</h2>
+        <p class="hint" style="min-height: 0">Riga = cifra vera, colonna = cifra prevista. La diagonale sono le risposte giuste; fuori diagonale si vede quali cifre la rete confonde.</p>
+        <table id="confusion" class="confusion"></table>
+      </section>
+      <section class="panel">
+        <h2>Errori sul test</h2>
+        <p class="hint" style="min-height: 0">Le prime immagini di test sbagliate: sotto c'è vera → prevista.</p>
+        <div id="errors" class="errors"></div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/mnist/main.ts"></script>
+  </body>
+</html>

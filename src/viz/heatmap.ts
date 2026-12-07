@@ -8,6 +8,7 @@ export function paintGrid(
   values: ArrayLike<number>,
   G: number,
   norm: (v: number) => number,
+  smooth = true,
 ): void {
   let buf = buffers.get(G);
   if (!buf) {
@@ -20,7 +21,7 @@ export function paintGrid(
   const data = buf.img.data;
   for (let i = 0; i < G * G; i++) diverging(norm(values[i]), data, i * 4);
   buf.ctx.putImageData(buf.img, 0, 0);
-  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingEnabled = smooth;
   ctx.drawImage(buf.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height);
 }
 

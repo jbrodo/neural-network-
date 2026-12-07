@@ -111,3 +111,49 @@ describe('passo per passo', async () => {
     expect(binaryCrossEntropy(net.predict([0.4, -0.2]), 1)).toBeLessThan(st.loss);
   });
 });
+
+describe('softmax a più classi', () => {
+  it('backpropagation coincide con il gradiente numerico', () => {
+    const rng = createRng(5);
+    const net = new MLP([3, 4, 3], 'relu', rng);
+    const x = [0.5, -0.3, 0.8];
+    const y = 2;
+    const loss = () => net.lossOf(net.output(x), y);
+    const grads = net.createGradients();
+    net.backward(net.forward(x), y, grads, net.createDeltas());
+    const eps = 1e-2;
+    net.layers.forEach((layer, l) => {
+      for (let k = 0; k < layer.W.length; k++) {
+        const orig = layer.W[k];
+        layer.W[k] = orig + eps;
+        const up = loss();
+        layer.W[k] = orig - eps;
+        const down = loss();
+        layer.W[k] = orig;
+        const numeric = (up - down) / (2 * eps);
+        expect(Math.abs(grads.W[l][k] - numeric)).toBeLessThan(2e-3 + 2e-2 * Math.abs(numeric));
+      }
+    });
+    const out = net.output(x);
+    expect(out.reduce((s, v) => s + v, 0)).toBeCloseTo(1, 5);
+  });
+
+  it('impara tre nuvole', () => {
+    const rng = createRng(9);
+    const n = 300;
+    const x = new Float32Array(n * 2);
+    const yv = new Float32Array(n);
+    const centers = [[0.6, 0], [-0.4, 0.5], [-0.4, -0.5]];
+    for (let i = 0; i < n; i++) {
+      const c = i % 3;
+      yv[i] = c;
+      x[2 * i] = centers[c][0] + (rng() - 0.5) * 0.4;
+      x[2 * i + 1] = centers[c][1] + (rng() - 0.5) * 0.4;
+    }
+    const data = { n, dim: 2, x, y: yv };
+    const net = new MLP([2, 8, 3], 'tanh', rng);
+    const tr = new Trainer(net, data, { learningRate: 0.01, batchSize: 16, optimizer: 'adam', l2: 0 }, rng);
+    for (let e = 0; e < 40; e++) tr.runEpoch();
+    expect(evaluate(net, data).accuracy).toBeGreaterThan(0.95);
+  });
+});
