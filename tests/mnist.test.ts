@@ -3,8 +3,8 @@ import { readFileSync } from 'node:fs';
 import { gunzipSync } from 'node:zlib';
 import { parseIdx, toDataset } from '../src/mnist/data';
 
-const load = (name: string) => {
-  const buf = gunzipSync(readFileSync(new URL(`../public/mnist/${name}.gz`, import.meta.url)));
+const load = (name: string, dir = 'mnist') => {
+  const buf = gunzipSync(readFileSync(new URL(`../public/${dir}/${name}.gz`, import.meta.url)));
   return parseIdx(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
 };
 
@@ -16,9 +16,9 @@ describe('MNIST', () => {
     expect(Array.from(data)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
-  it('i file inclusi hanno immagini 28 × 28 ed etichette coerenti', () => {
-    const images = load('t10k-images-idx3-ubyte');
-    const labels = load('t10k-labels-idx1-ubyte');
+  it.each(['mnist', 'fashion'])('i file inclusi (%s) hanno immagini 28 × 28 ed etichette coerenti', (dir) => {
+    const images = load('t10k-images-idx3-ubyte', dir);
+    const labels = load('t10k-labels-idx1-ubyte', dir);
     expect(images.dims.slice(1)).toEqual([28, 28]);
     expect(labels.dims[0]).toBe(images.dims[0]);
     expect(Math.max(...labels.data)).toBe(9);

@@ -12,6 +12,21 @@ import { PIXELS, SIDE } from './data';
 import type { Engine, FromMnistWorker, MnistConfig, MnistParams, ToMnistWorker, Weights } from './protocol';
 
 const $ = <T extends HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+
+/** La stessa pagina serve due dataset di immagini 28 × 28 con 10 classi: lo sceglie <body data-dataset>. */
+const DATASETS = {
+  mnist: {
+    dir: 'mnist/',
+    names: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+    short: ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'],
+  },
+  fashion: {
+    dir: 'fashion/',
+    names: ['Maglietta', 'Pantaloni', 'Maglione', 'Vestito', 'Cappotto', 'Sandalo', 'Camicia', 'Sneaker', 'Borsa', 'Stivaletto'],
+    short: ['Mag', 'Pan', 'Mgl', 'Ves', 'Cap', 'San', 'Cam', 'Snk', 'Bor', 'Sti'],
+  },
+};
+const ds = DATASETS[(document.body.dataset.dataset as keyof typeof DATASETS) ?? 'mnist'] ?? DATASETS.mnist;
 const MAX_WEIGHT_IMAGES = 64;
 
 const state = {
@@ -99,7 +114,18 @@ $<HTMLButtonElement>('#reset').onclick = reset;
 
 // ---- Disegno ----
 const pad = new DrawPad($<HTMLCanvasElement>('#pad'), () => (dirtyDrawing = true));
-$<HTMLButtonElement>('#clear').onclick = () => pad.clear();
+const sampleLabel = $('#sample-label');
+$<HTMLButtonElement>('#clear').onclick = () => {
+  pad.clear();
+  sampleLabel.textContent = '';
+};
+$<HTMLButtonElement>('#sample').onclick = () => {
+  if (!testImages || !testLabels) return;
+  const n = Math.floor(Math.random() * testLabels.length);
+  pad.setImage(testImages.subarray(n * PIXELS, (n + 1) * PIXELS));
+  sampleLabel.textContent = `Immagine di test n° ${n + 1}, etichetta vera: ${ds.names[testLabels[n]]}`;
+};
+$<HTMLCanvasElement>('#pad').addEventListener('pointerdown', () => (sampleLabel.textContent = ''));
 const seenCtx = $<HTMLCanvasElement>('#seen').getContext('2d')!;
 
 const probsEl = $('#probs');
@@ -107,7 +133,7 @@ const probBars: HTMLDivElement[] = [];
 const probPcts: HTMLSpanElement[] = [];
 for (let d = 0; d < 10; d++) {
   const label = document.createElement('b');
-  label.textContent = String(d);
+  label.textContent = ds.names[d];
   const track = document.createElement('div');
   const bar = document.createElement('div');
   bar.className = 'bar';
@@ -154,7 +180,7 @@ function buildModelViews(sizes: number[], activation: ActivationName): void {
 // ---- Matrice di confusione ed errori ----
 const confusionEl = $<HTMLTableElement>('#confusion');
 function renderConfusion(conf: Uint32Array): void {
-  const rows: string[] = ['<tr><th></th>' + Array.from({ length: 10 }, (_, p) => `<th>${p}</th>`).join('') + '</tr>'];
+  const rows: string[] = ['<tr><th></th>' + Array.from({ length: 10 }, (_, p) => `<th title="${ds.names[p]}">${ds.short[p]}</th>`).join('') + '</tr>'];
   for (let t = 0; t < 10; t++) {
     let total = 0;
     for (let p = 0; p < 10; p++) total += conf[t * 10 + p];
@@ -165,9 +191,9 @@ function renderConfusion(conf: Uint32Array): void {
       const base = t === p ? POS : NEG;
       const bg = `rgba(${base.join(',')},${(k * 0.9).toFixed(2)})`;
       const color = k > 0.55 ? '#fff' : '#333';
-      return `<td style="background:${bg};color:${color}" title="vera ${t}, prevista ${p}: ${v}">${v || ''}</td>`;
+      return `<td style="background:${bg};color:${color}" title="vera ${ds.names[t]}, prevista ${ds.names[p]}: ${v}">${v || ''}</td>`;
     });
-    rows.push(`<tr><th>${t}</th>${cells.join('')}</tr>`);
+    rows.push(`<tr><th title="${ds.names[t]}">${ds.short[t]}</th>${cells.join('')}</tr>`);
   }
   confusionEl.innerHTML = rows.join('');
 }
@@ -184,7 +210,8 @@ function renderErrors(pred: Uint8Array): void {
     c.width = c.height = SIDE;
     paintDigit(c.getContext('2d')!, testImages.subarray(n * PIXELS, (n + 1) * PIXELS), true);
     const cap = document.createElement('figcaption');
-    cap.textContent = `${testLabels[n]} → ${pred[n]}`;
+    cap.textContent = `${ds.short[testLabels[n]]} → ${ds.short[pred[n]]}`;
+    fig.title = `vera: ${ds.names[testLabels[n]]}, prevista: ${ds.names[pred[n]]}`;
     fig.append(c, cap);
     errorsEl.appendChild(fig);
     shown++;
@@ -317,6 +344,6 @@ function render(): void {
   }
 }
 
-statusEl.textContent = 'Caricamento delle immagini MNIST…';
-send({ type: 'init', baseUrl: new URL('mnist/', document.baseURI).href });
+statusEl.textContent = 'Caricamento delle immagini…';
+send({ type: 'init', baseUrl: new URL(ds.dir, document.baseURI).href });
 requestAnimationFrame(render);

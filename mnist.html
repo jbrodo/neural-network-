@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Rete neurale su cifre scritte a mano</title>
   </head>
-  <body class="mnist-page">
+  <body class="mnist-page" data-dataset="mnist">
     <header>
-      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html" class="active">Cifre (MNIST)</a></nav>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html" class="active">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a></nav>
       <h1>Cifre scritte a mano</h1>
       <p>La stessa rete scritta da zero, ora con 784 ingressi (i pixel di un'immagine 28 × 28) e 10 uscite, una per cifra. Allenala, poi disegna una cifra e guarda cosa ne pensa. Se il browser supporta WebGPU, l'allenamento gira sulla scheda grafica.</p>
     </header>
@@ -35,7 +35,11 @@
         <div class="draw-row">
           <div>
             <canvas id="pad" class="pad"></canvas>
-            <button id="clear">Cancella</button>
+            <div class="pad-buttons">
+              <button id="clear">Cancella</button>
+              <button id="sample">Immagine di test a caso</button>
+            </div>
+            <p id="sample-label" class="hint" style="min-height: 0"></p>
           </div>
           <div class="seen">
             <span class="label">Cosa vede la rete (28 × 28)</span>

@@ -9,6 +9,8 @@ export class DrawPad {
   private readonly ctx: CanvasRenderingContext2D;
   private drawing = false;
   private last: [number, number] | null = null;
+  /** Immagine già pronta (es. presa dal test): in quel caso non serve il preprocessing. */
+  private preset: Float32Array | null = null;
   empty = true;
 
   constructor(
@@ -20,6 +22,7 @@ export class DrawPad {
     this.clear();
     canvas.style.touchAction = 'none';
     canvas.addEventListener('pointerdown', (e) => {
+      if (this.preset) this.clear();
       this.drawing = true;
       canvas.setPointerCapture(e.pointerId);
       this.last = this.pos(e);
@@ -39,6 +42,7 @@ export class DrawPad {
   clear(): void {
     this.ctx.fillStyle = '#000';
     this.ctx.fillRect(0, 0, 280, 280);
+    this.preset = null;
     this.empty = true;
     this.onChange();
   }
@@ -64,7 +68,28 @@ export class DrawPad {
     this.onChange();
   }
 
+  /** Mostra un'immagine 28 × 28 (byte 0–255, chiaro su scuro) e la usa così com'è come ingresso. */
+  setImage(pixels: ArrayLike<number>): void {
+    const small = document.createElement('canvas');
+    small.width = small.height = SIDE;
+    const sctx = small.getContext('2d')!;
+    const img = sctx.createImageData(SIDE, SIDE);
+    this.preset = new Float32Array(PIXELS);
+    for (let i = 0; i < PIXELS; i++) {
+      const v = pixels[i];
+      this.preset[i] = v / 255;
+      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
+      img.data[i * 4 + 3] = 255;
+    }
+    sctx.putImageData(img, 0, 0);
+    this.ctx.imageSmoothingEnabled = false;
+    this.ctx.drawImage(small, 0, 0, 280, 280);
+    this.empty = false;
+    this.onChange();
+  }
+
   toInput(): Float32Array {
+    if (this.preset) return this.preset;
     const out = new Float32Array(PIXELS);
     if (this.empty) return out;
     const src = this.ctx.getImageData(0, 0, 280, 280).data;

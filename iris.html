@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale sui fiori di iris</title>
+  </head>
+  <body>
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html" class="active">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a></nav>
+      <h1>Fiori di iris</h1>
+      <p>Un dataset tabellare classico: 150 fiori di tre specie, con quattro misure in centimetri per ciascuno. Niente immagini, solo numeri. La rete riceve le quattro misure e decide la specie. Bastano pochi neuroni.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="step">⏭ Un'epoca</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita test</dt><dd id="test-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="iris-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>La rete</h2>
+        <div id="network"></div>
+        <p class="hint">Ingressi: LS e WS sono lunghezza e larghezza del sepalo, LP e WP del petalo. Ogni quadratino mostra il neurone sul piano delle due misure scelte negli assi. Passa il mouse su un neurone nascosto per vederlo in grande.</p>
+        <h2>Prova un fiore</h2>
+        <div id="flower" class="sliders"></div>
+        <div id="iris-probs" class="probs"></div>
+        <p class="hint" style="min-height: 0">Muovi i cursori: la stella gialla sul piano è il tuo fiore.</p>
+      </section>
+
+      <section class="panel">
+        <h2>Il piano di due misure</h2>
+        <div class="plot-wrap">
+          <span id="axis-y" class="axis-y"></span>
+          <canvas id="iris-plot"></canvas>
+          <span id="axis-x" class="axis-x"></span>
+        </div>
+        <p id="plot-caption" class="hint"></p>
+        <div class="legend">
+          <span><i style="background: rgb(224, 122, 63)"></i>Setosa</span>
+          <span><i style="background: rgb(43, 123, 185)"></i>Versicolor</span>
+          <span><i style="background: rgb(52, 150, 90)"></i>Virginica</span>
+        </div>
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+        <h2>Matrice di confusione (test)</h2>
+        <table id="iris-confusion" class="confusion wide-cells"></table>
+      </section>
+    </main>
+
+    <details class="explain">
+      <summary>Perché si standardizzano le misure</summary>
+      <p>Le misure hanno scale diverse: un petalo è largo 0,1–2,5 cm, un sepalo è lungo 4–8 cm. Prima di entrare nella rete, ogni misura viene trasformata in <i>(x − media) / deviazione standard</i>, con media e deviazione calcolate solo sui dati di addestramento. Così tutte le misure stanno intorno allo zero con ampiezza simile, e nessuna domina le altre solo perché ha numeri più grandi.</p>
+      <table id="norm-table" class="norm-table"></table>
+      <p>Nota: la setosa si separa con una retta (guarda le misure del petalo), mentre versicolor e virginica si sovrappongono un po'. Per questo anche una rete perfetta sbaglia qualche fiore.</p>
+    </details>
+
+    <script type="module" src="/src/iris/main.ts"></script>
+  </body>
+</html>

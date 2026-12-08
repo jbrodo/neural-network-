@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "mnist": "node scripts/prepare-mnist.mjs"
+    "mnist": "node scripts/prepare-mnist.mjs",
+    "fashion": "node scripts/prepare-mnist.mjs fashion"
   },
   "devDependencies": {
     "@types/d3": "^7.4.3",
