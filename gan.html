@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GAN: due reti che si sfidano</title>
+  </head>
+  <body class="gan-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a><a href="./gan.html" class="active">GAN</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>GAN: generare dati nuovi</h1>
+      <p>Una <b>rete generativa avversaria</b> (GAN) è una gara tra due reti. Il <b>generatore</b> riceve rumore casuale e produce un punto; il <b>discriminatore</b> riceve un punto e deve dire se viene dai dati veri o dal generatore. Il discriminatore impara a smascherare i falsi; il generatore, guidato dal gradiente del discriminatore, impara a produrre falsi sempre più credibili. Qui i "dati" sono punti nel piano, così si vede tutto: in grande servono a generare volti e immagini.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita D</dt><dd id="loss-d">–</dd></div>
+        <div><dt>Perdita G</dt><dd id="loss-g">–</dd></div>
+        <div><dt>D sui veri</dt><dd id="d-real">–</dd></div>
+        <div><dt>D sui falsi</dt><dd id="d-fake">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="optim-main">
+      <aside id="controls"></aside>
+      <section class="panel">
+        <h2>Il campo di battaglia</h2>
+        <canvas id="field"></canvas>
+        <div class="legend">
+          <span><i style="background: #555"></i>dati veri</span>
+          <span><i style="background: #d62728"></i>punti del generatore</span>
+          <span><i style="background: rgb(43, 123, 185)"></i>D dice «vero»</span>
+          <span><i style="background: rgb(224, 122, 63)"></i>D dice «falso»</span>
+        </div>
+        <p class="hint" style="min-height: 0">Lo sfondo è il giudizio del discriminatore in ogni punto del piano. Le frecce mostrano dove il gradiente di D spinge i punti del generatore: verso le zone che D ritiene vere.</p>
+      </section>
+      <section class="panel">
+        <h2>La gara nel tempo</h2>
+        <div id="chart"></div>
+        <p class="hint" style="min-height: 0">Non c'è una perdita che scende fino a zero: le due reti si inseguono. All'equilibrio ideale D non distingue più e dice 0,5 ovunque (perdita ln 2 ≈ 0,69). Se il generatore copre solo una parte dei dati, per esempio poche nuvole su otto, è il <b>collasso dei modi</b>, il difetto tipico delle GAN: prova con «Otto nuvole» e un learning rate alto.</p>
+        <h2>Lo spazio del rumore</h2>
+        <canvas id="noise"></canvas>
+        <p class="hint" style="min-height: 0">A sinistra una griglia di valori z del rumore, colorati per posizione; a destra dove li porta il generatore. Il generatore impara a deformare il piano del rumore fino a coprire la forma dei dati.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/gan/main.ts"></script>
+  </body>
+</html>
