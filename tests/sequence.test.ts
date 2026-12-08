@@ -3,7 +3,7 @@ import { Adam } from '../src/deep/core';
 import { CharRNN } from '../src/rnn/model';
 import { TinyGPT } from '../src/transformer/model';
 import { createRng } from '../src/util/random';
-import { gradCheck } from './deep.test';
+import { gradCheck } from './gradcheck';
 
 describe('RNN', () => {
   it('BPTT coincide con il gradiente numerico', () => {

@@ -1,29 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { Adam, sigmoidBCE, softmaxCrossEntropy, zeroGrad, type Param } from '../src/deep/core';
+import { Adam, sigmoidBCE, softmaxCrossEntropy, zeroGrad } from '../src/deep/core';
 import { StackBuilder, type Sequential } from '../src/deep/layers';
 import { buildCnn } from '../src/cnn/model';
 import { Autoencoder } from '../src/autoencoder/model';
 import { createRng } from '../src/util/random';
-
-/** Confronta i gradienti analitici di `params` con quelli numerici di `loss`. */
-export function gradCheck(params: Param[], loss: () => number, backward: () => void, maxPerParam = 40, eps = 1e-2): void {
-  for (const p of params) p.g.fill(0);
-  backward();
-  for (const p of params) {
-    const n = Math.min(p.w.length, maxPerParam);
-    for (let s = 0; s < n; s++) {
-      const k = Math.floor((s * p.w.length) / n);
-      const orig = p.w[k];
-      p.w[k] = orig + eps;
-      const up = loss();
-      p.w[k] = orig - eps;
-      const down = loss();
-      p.w[k] = orig;
-      const numeric = (up - down) / (2 * eps);
-      expect(Math.abs(p.g[k] - numeric), `${p.name}[${k}]`).toBeLessThan(3e-3 + 3e-2 * Math.abs(numeric));
-    }
-  }
-}
+import { gradCheck } from './gradcheck';
 
 function randomInput(n: number, seed: number): Float32Array {
   const rng = createRng(seed);
@@ -96,4 +77,28 @@ describe('allenamento di una piccola CNN', () => {
     }
     expect(correct).toBeGreaterThan(95);
   });
+});
+
+describe('rete a batch con regolarizzazione', () => {
+  for (const batchNorm of [false, true]) {
+    it(`gradient check${batchNorm ? ' con batch norm' : ''}`, async () => {
+      const { BatchMLP } = await import('../src/deep/batch');
+      const net = new BatchMLP([2, 5, 4, 1], { dropout: 0, batchNorm }, createRng(8));
+      // Bias a zero e un esempio con tutti i neuroni spenti darebbero z = 0 esatto, proprio sullo spigolo della ReLU.
+      for (const p of net.params()) if (p.name === 'b') p.w.fill(0.1);
+      const n = 6;
+      const X = randomInput(n * 2, 3).map((v) => v * 2 - 1);
+      const y = [0, 1, 1, 0, 1, 0];
+      const lossOf = () => {
+        const out = net.forward(X, n, true);
+        let l = 0;
+        for (let t = 0; t < n; t++) l += Math.log1p(Math.exp(-Math.abs(out[t]))) + Math.max(out[t], 0) - out[t] * y[t];
+        return l;
+      };
+      gradCheck(net.params(), lossOf, () => {
+        const out = net.forward(X, n, true);
+        net.backward(out.map((z, t) => 1 / (1 + Math.exp(-z)) - y[t]));
+      }, 40, 2e-3);
+    });
+  }
 });

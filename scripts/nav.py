@@ -1,11 +1,13 @@
 """Rigenera il menu <nav class="tabs"> in tutte le pagine HTML."""
 import re, pathlib
 PAGES = [
-    ('index.html', 'Piano 2D'),
+    ('index.html', 'Percorso'),
+    ('piano.html', 'Piano 2D'),
+    ('regression.html', 'Curva (regressione)'),
+    ('iris.html', 'Fiori (Iris)'),
+    ('optimizers.html', 'Ottimizzatori'),
     ('mnist.html', 'Cifre (MNIST)'),
     ('fashion.html', 'Moda (Fashion-MNIST)'),
-    ('iris.html', 'Fiori (Iris)'),
-    ('regression.html', 'Curva (regressione)'),
     ('cnn.html', 'CNN (filtri)'),
     ('autoencoder.html', 'Autoencoder'),
     ('rnn.html', 'RNN (sequenze)'),

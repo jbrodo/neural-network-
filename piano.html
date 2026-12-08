@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete neurale in tempo reale</title>
+  </head>
+  <body>
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html" class="active">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a></nav>
+      <h1>Rete neurale in tempo reale</h1>
+      <p>Una piccola rete impara a separare i punti blu da quelli arancio. Premi <b>Avvia</b> e guarda come cambiano pesi, neuroni e confine di decisione.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="step" title="Esegue un'epoca: un passaggio completo sui dati di addestramento">⏭ Un'epoca</button>
+      <button id="reset" title="Nuovi pesi casuali, stessi dati">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita test</dt><dd id="test-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+
+    <main>
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>La rete</h2>
+        <div id="network"></div>
+        <p class="hint">Passa il mouse su un neurone per vederlo in grande. Spessore delle linee = forza del peso, colore = segno (blu positivo, arancio negativo).</p>
+        <div class="step">
+          <div class="step-head">
+            <h2>Passo per passo</h2>
+            <button id="step-start" title="Mette in pausa e segue un punto a caso attraverso la rete">🔍 Segui un esempio</button>
+          </div>
+          <p class="hint" style="min-height:0">Ferma l'allenamento e guarda cosa succede a un solo punto: forward, perdita, backpropagation e aggiornamento dei pesi, con i numeri veri.</p>
+          <div id="step-body" hidden>
+            <div class="step-nav">
+              <button id="step-prev">◀ Indietro</button>
+              <span id="step-progress"></span>
+              <button id="step-next" class="primary">Avanti ▶</button>
+              <button id="step-exit">Esci</button>
+            </div>
+            <h3 id="step-title"></h3>
+            <div id="step-text"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Il piano dei dati</h2>
+        <canvas id="boundary"></canvas>
+        <p id="boundary-caption" class="hint"></p>
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+      </section>
+    </main>
+
+    <details class="explain">
+      <summary>Come funziona</summary>
+      <ol>
+        <li><b>Forward.</b> Ogni neurone calcola una somma pesata degli ingressi più un bias, <i>z = Σ wᵢ·xᵢ + b</i>, e la passa a una funzione di attivazione (tanh, ReLU…). L'uscita della rete è la probabilità che il punto sia blu.</li>
+        <li><b>Perdita.</b> Misura quanto la previsione è lontana dall'etichetta vera (entropia incrociata). Più è bassa, meglio è.</li>
+        <li><b>Backpropagation.</b> Con la regola della catena calcoliamo quanto ogni peso contribuisce all'errore: il gradiente.</li>
+        <li><b>Aggiornamento.</b> Ogni peso si sposta un poco nella direzione che riduce la perdita: <i>w ← w − η·∂L/∂w</i>, dove η è il learning rate.</li>
+      </ol>
+      <p>Se la perdita di test sale mentre quella di train scende, la rete sta imparando a memoria i dati (overfitting): prova ad aggiungere rumore o regolarizzazione L2.</p>
+    </details>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -58,7 +58,11 @@ export class Adam {
     this.v = params.map((p) => new Float32Array(p.w.length));
   }
 
-  step(lr: number, batch: number, clip = Infinity): number {
+  /**
+   * `weightDecay` (stile AdamW) restringe a ogni passo i pesi delle connessioni (parametri di nome "W")
+   * di una frazione lr·λ: i pesi che non servono si spengono piano piano.
+   */
+  step(lr: number, batch: number, clip = Infinity, weightDecay = 0): number {
     let sq = 0;
     for (const p of this.params) for (let k = 0; k < p.g.length; k++) sq += (p.g[k] / batch) ** 2;
     const norm = Math.sqrt(sq);
@@ -75,6 +79,7 @@ export class Adam {
         v[k] = this.beta2 * v[k] + (1 - this.beta2) * g * g;
         p.w[k] -= (lr * (m[k] / c1)) / (Math.sqrt(v[k] / c2) + this.eps);
       }
+      if (weightDecay > 0 && p.name === 'W') for (let k = 0; k < p.w.length; k++) p.w[k] *= 1 - lr * weightDecay;
       p.g.fill(0);
     });
     return norm;
