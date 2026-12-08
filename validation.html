@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Validazione e generalizzazione</title>
+  </head>
+  <body class="optim-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html" class="active">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Validazione e generalizzazione</h1>
+      <p>Una rete che va benissimo sui dati con cui si è allenata non è per forza una buona rete: conta come se la cava su dati <b>nuovi</b>. Per misurarlo in modo onesto i dati si dividono in tre gruppi con tre compiti diversi: <b>train</b> per imparare i pesi, <b>validazione</b> per fare le scelte (quando fermarsi, quanto grande fare la rete), <b>test</b> per il voto finale, guardato una volta sola.</p>
+    </header>
+
+    <h2 class="section-title">1. Train, validazione e arresto anticipato</h2>
+    <section class="toolbar">
+      <button id="es-play" class="primary">▶ Avvia</button>
+      <button id="es-reset">↺ Ricomincia</button>
+      <button id="es-data">Nuovi dati</button>
+      <dl class="stats">
+        <div><dt>Passo</dt><dd id="es-step">0</dd></div>
+        <div><dt>Miglior passo (validazione)</dt><dd id="es-best">–</dd></div>
+        <div><dt>Pazienza</dt><dd id="es-wait">–</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="es-controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Il confine della rete</h2>
+        <canvas id="es-boundary"></canvas>
+        <label class="check"><input type="checkbox" id="es-show-best" /> mostra la rete del passo migliore</label>
+        <p class="hint" style="min-height: 0">Contorno bianco: punti di <b>train</b>. Contorno nero: punti di <b>validazione</b>, che la rete non usa per imparare. I punti di test restano nascosti.</p>
+      </section>
+      <section class="panel">
+        <h2>Perdita di train e di validazione</h2>
+        <div id="es-chart"></div>
+        <p class="hint" style="min-height: 0">All'inizio scendono insieme: la rete impara la forma vera dei dati. Poi la perdita di train continua a scendere ma quella di validazione risale: la rete sta imparando il rumore dei suoi pochi punti. L'<b>arresto anticipato</b> tiene i pesi del punto più basso della curva di validazione e si ferma quando per un po' (la <b>pazienza</b>) non migliora più.</p>
+        <div class="test-box">
+          <button id="es-test">Rivela il test</button>
+          <p id="es-test-out" class="hint" style="min-height: 0">300 punti mai visti, né dalla rete né da te. Guardali solo alla fine: se usi il test per decidere qualcosa, diventa un secondo set di validazione e il voto non è più onesto.</p>
+        </div>
+      </section>
+    </main>
+
+    <h2 class="section-title" id="complessita">2. Troppo semplice, troppo complessa</h2>
+    <section class="toolbar">
+      <button id="cx-play" class="primary">▶ Avvia la prova</button>
+      <dl class="stats">
+        <div><dt>Ora alleno</dt><dd id="cx-now">–</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="cx-controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Errore secondo la dimensione della rete</h2>
+        <canvas id="cx-chart"></canvas>
+        <p class="hint" style="min-height: 0">Dieci reti con due strati nascosti, da 1 a 64 neuroni per strato, tutte allenate per lo stesso numero di passi sugli stessi punti (media di tre semi). L'errore di train scende sempre; quello di validazione disegna una <b>U</b>: a sinistra la rete è troppo semplice (<b>underfitting</b>, sbaglia anche sul train), a destra è così flessibile da seguire il rumore (<b>overfitting</b>). Il cerchio segna la dimensione che sceglieresti guardando la validazione.</p>
+      </section>
+      <section class="panel">
+        <h2>I confini delle dieci reti</h2>
+        <div id="cx-thumbs" class="thumbs"></div>
+      </section>
+    </main>
+
+    <h2 class="section-title" id="kfold">3. Validazione incrociata (k-fold)</h2>
+    <section class="toolbar">
+      <button id="kf-play" class="primary">▶ Avvia</button>
+      <button id="kf-data">Nuovi dati</button>
+      <dl class="stats">
+        <div><dt>Media ± deviazione</dt><dd id="kf-mean">–</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="kf-controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Chi fa da validazione, giro per giro</h2>
+        <canvas id="kf-strip"></canvas>
+        <p class="hint" style="min-height: 0">Con pochi dati, tenerne da parte un pezzo fisso per la validazione è uno spreco, e il risultato dipende molto da <i>quali</i> punti sono finiti lì. La validazione incrociata divide i dati in <b>k</b> parti: a turno una fa da validazione e le altre da train. Ogni punto viene usato per validare esattamente una volta.</p>
+        <table id="kf-table" class="opt-table"></table>
+      </section>
+      <section class="panel">
+        <h2>Le k reti</h2>
+        <div id="kf-thumbs" class="thumbs"></div>
+        <p class="hint" style="min-height: 0">Contorno nero: i punti di validazione di quel giro. La <b>media</b> delle k accuratezze è una stima più stabile di una sola divisione; la <b>deviazione</b> dice quanto ci si può fidare di un numero preso da un solo giro.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/validation/main.ts"></script>
+  </body>
+</html>

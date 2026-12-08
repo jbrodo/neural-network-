@@ -195,6 +195,21 @@ export const CHAPTERS: Chapter[] = [
           'Indica di quanto cambierebbe il punteggio della classe ritoccando ogni pixel: dove è grande, piccole modifiche cambiano molto la decisione. È però un’informazione locale e rumorosa, per questo si usano varianti come SmoothGrad o metodi diversi come l’occlusione.',
       },
       {
+        id: 'interpretabilita',
+        page: 'interp.html',
+        title: 'Interpretabilità avanzata: Integrated Gradients e filtri',
+        learn:
+          'Integrated Gradients divide il punteggio di una classe tra i pixel in modo che la somma torni esattamente. La massimizzazione delle attivazioni costruisce l’immagine che accende di più una classe o un filtro, e la si confronta con le immagini vere che lo accendono.',
+        tryIt: [
+          'Confronta la mappa di Integrated Gradients con il gradiente semplice: quale segue meglio il tratto della cifra?',
+          'Metti 4 passi lungo il cammino: la completezza torna ancora?',
+          'Genera le immagini ideali delle classi prima e dopo l’allenamento: cosa cambia?',
+        ],
+        question: 'Perché il gradiente semplice può sottovalutare pixel importanti?',
+        answer:
+          'Perché quando la rete è già sicurissima la probabilità è satura: ritoccare un pixel non la cambia quasi, e il gradiente è vicino a zero anche per pixel decisivi. Integrated Gradients somma i gradienti lungo tutto il cammino dalla baseline, compresi i tratti dove la rete stava ancora decidendo.',
+      },
+      {
         id: 'autoencoder',
         page: 'autoencoder.html',
         title: 'Autoencoder: lo spazio latente',
@@ -209,11 +224,77 @@ export const CHAPTERS: Chapter[] = [
         answer:
           'Due soli numeri non bastano a descrivere ogni dettaglio: il decodificatore produce la «media» delle immagini che finiscono in quel punto, e la media di tante cifre simili è sfocata.',
       },
+      {
+        id: 'contrastivo',
+        page: 'contrastive.html',
+        title: 'Apprendimento contrastivo: imparare senza etichette',
+        learn:
+          'Due versioni ritoccate della stessa immagine devono avere rappresentazioni vicine, tutte le altre lontane (perdita InfoNCE). Senza vedere nessuna etichetta, la rete impara rappresentazioni in cui le cifre uguali stanno insieme, e con sole 100 etichette si classifica meglio che sui pixel.',
+        tryIt: [
+          'Allena un paio di minuti e guarda lo spazio delle rappresentazioni: compaiono gruppi dello stesso colore?',
+          'Clicca un punto: le immagini vicine sono della stessa cifra?',
+          'Metti tutti i ritocchi a 0 e ricomincia: cosa succede al k-NN?',
+        ],
+        question: 'Perché servono i ritocchi (augmentation)?',
+        answer:
+          'Sono loro a dire alla rete che cosa ignorare. Se le due viste fossero identiche basterebbe ricordare i pixel esatti; con spostamenti, rumore e parti cancellate la rete deve cogliere ciò che resta uguale, cioè la forma della cifra.',
+      },
     ],
   },
   {
-    title: 'Sequenze e linguaggio',
-    intro: 'Reti che leggono un carattere alla volta e prevedono il successivo, come i modelli linguistici.',
+    title: 'Valutare e fidarsi',
+    intro: 'Una rete accurata non basta: deve funzionare su dati nuovi, resistere agli inganni e sapere quanto fidarsi di sé.',
+    lessons: [
+      {
+        id: 'validazione',
+        page: 'validation.html',
+        title: 'Validazione e generalizzazione',
+        learn:
+          'Train per imparare, validazione per scegliere, test per il voto finale. Si vede l’arresto anticipato fermarsi nel punto più basso della perdita di validazione, la U dell’errore al crescere della complessità della rete e la validazione incrociata con k parti.',
+        tryIt: [
+          'Lascia allenare senza arresto anticipato fino alla fine, poi rivela il test: meglio il passo migliore o l’ultimo?',
+          'Nella prova di complessità aumenta i punti di train: la parte destra della U si abbassa?',
+          'Nella validazione incrociata guarda quanto variano le accuratezze dei singoli giri.',
+        ],
+        question: 'Perché non si sceglie la dimensione della rete guardando il test?',
+        answer:
+          'Perché allora il test diventerebbe parte delle scelte, e il suo voto sarebbe ottimista come quello di un compito di cui si conoscono già le domande. Le scelte si fanno sulla validazione; il test si guarda una volta sola, alla fine.',
+      },
+      {
+        id: 'adversarial',
+        page: 'adversarial.html',
+        title: 'Robustezza adversarial: ingannare la rete',
+        learn:
+          'Con lo stesso gradiente dell’allenamento si possono ritoccare i pixel per far sbagliare la rete. FGSM fa un passo solo, PGD tanti passi piccoli; ritocchi quasi invisibili bastano a far crollare l’accuratezza, mentre rumore casuale della stessa ampiezza quasi non la tocca.',
+        tryIt: [
+          'Allena, poi alza ε piano piano su un’immagine: a che valore la rete cambia idea?',
+          'Scegli un bersaglio e usa PGD: riesci a trasformare un 3 in un 8?',
+          'Misura l’accuratezza al crescere di ε: confronta rumore casuale, FGSM e PGD.',
+        ],
+        question: 'Perché un ritocco minuscolo su ogni pixel cambia la risposta?',
+        answer:
+          'Perché la rete somma centinaia di pixel: se ognuno viene spostato di poco ma tutti nella direzione che fa crescere l’errore (il segno del gradiente), i piccoli effetti si sommano in un grande cambiamento del punteggio.',
+      },
+      {
+        id: 'calibrazione',
+        page: 'calibration.html',
+        title: 'Calibrazione e incertezza',
+        learn:
+          'Una rete è calibrata se quando dice 90% ha ragione 9 volte su 10. Si misura con il diagramma di affidabilità e l’ECE, e si corregge con il temperature scaling. In 2D si confrontano una rete sola, un ensemble di cinque reti e il MC dropout per vedere dove il modello «sa di non sapere».',
+        tryIt: [
+          'Misura la calibrazione con la rete appena nata, poi dopo qualche epoca: troppo sicura o troppo prudente?',
+          'Muovi la temperatura a mano e guarda l’ECE: dov’è il minimo?',
+          'Nella sezione 2 metti 10 punti di train: dove si allarga il viola?',
+        ],
+        question: 'Perché il temperature scaling non cambia l’accuratezza?',
+        answer:
+          'Perché dividere tutti i logit per lo stesso numero T non cambia quale sia il più grande: la classe scelta resta la stessa. Cambiano solo le probabilità, più morbide o più nette.',
+      },
+    ],
+  },
+  {
+    title: 'Sequenze, linguaggio e grafi',
+    intro: 'Reti che leggono un carattere o un token alla volta e prevedono il successivo, come i modelli linguistici, e reti che ragionano sui collegamenti di un grafo.',
     lessons: [
       {
         id: 'rnn',
@@ -231,6 +312,21 @@ export const CHAPTERS: Chapter[] = [
           'A ogni passo indietro viene moltiplicato per la matrice ricorrente e per la derivata della tanh (minore di 1). Tante moltiplicazioni per numeri piccoli lo riducono in fretta, quindi i legami tra caratteri lontani si imparano male.',
       },
       {
+        id: 'token',
+        page: 'bpe.html',
+        title: 'Tokenizzazione: Byte Pair Encoding',
+        learn:
+          'I modelli di linguaggio leggono pezzi di parola. Il BPE parte dalle lettere e fonde una alla volta le coppie più frequenti, costruendo un vocabolario che comprime il testo e sa scrivere anche parole mai viste.',
+        tryIt: [
+          'Fai le prime 10 fusioni a mano: quali coppie vengono scelte per prime?',
+          'Lascia arrivare a 300 fusioni e guarda il grafico: quando smette di convenire?',
+          'Scrivi una frase con parole che nei proverbi non ci sono: in quanti token si spezza?',
+        ],
+        question: 'Perché non usare direttamente le parole intere come token?',
+        answer:
+          'Il vocabolario diventerebbe enorme e ogni parola nuova (un nome, un errore di battitura, una coniugazione rara) resterebbe sconosciuta. Con i pezzi di parola il vocabolario è limitato e ogni testo si può comunque scrivere, al peggio lettera per lettera.',
+      },
+      {
         id: 'transformer',
         page: 'transformer.html',
         title: 'Transformer: l’attenzione',
@@ -244,6 +340,21 @@ export const CHAPTERS: Chapter[] = [
         question: 'Perché le matrici d’attenzione hanno il triangolo in alto a destra vuoto?',
         answer:
           'Perché l’attenzione è causale: per prevedere il carattere successivo una posizione può guardare solo il passato, altrimenti in allenamento vedrebbe la risposta.',
+      },
+      {
+        id: 'grafi',
+        page: 'gnn.html',
+        title: 'Graph Neural Networks: imparare dai vicini',
+        learn:
+          'In un grafo ogni nodo raccoglie a ogni strato la media delle informazioni dei vicini. Con poche etichette note, una GCN indovina la comunità di quasi tutti i nodi; un MLP che non vede gli archi tira a indovinare.',
+        tryIt: [
+          'Passa sopra un nodo con 1, 2 e 3 strati: quanto si allarga il campo recettivo?',
+          'Metti 1 sola etichetta per comunità: la GCN ce la fa ancora?',
+          'Alza gli archi tra comunità fino a 0,1: cosa succede alla GCN?',
+        ],
+        question: 'Perché l’MLP senza archi non riesce a classificare i nodi senza etichetta?',
+        answer:
+          'Perché le sue sole informazioni sono «sono il nodo numero i», che non dicono niente sulla comunità. Tutto l’indizio sta negli archi: chi è collegato a chi. Solo la GCN, che mescola le informazioni dei vicini, lo può usare.',
       },
     ],
   },
@@ -265,6 +376,21 @@ export const CHAPTERS: Chapter[] = [
         question: 'Cos’è il collasso dei modi?',
         answer:
           'Il generatore trova poche uscite che ingannano il discriminatore e produce solo quelle, ignorando il resto dei dati (per esempio due nuvole su otto). Il discriminatore poi impara a smascherarle, il generatore salta altrove, e la varietà non arriva mai.',
+      },
+      {
+        id: 'diffusione',
+        page: 'diffusion.html',
+        title: 'Modelli di diffusione: dal rumore ai dati',
+        learn:
+          'In avanti si aggiunge rumore un poco alla volta finché resta solo una nuvola casuale. Una rete impara a stimare il rumore aggiunto; all’indietro, togliendolo passo dopo passo, il rumore puro diventa dati nuovi.',
+        tryIt: [
+          'Muovi il cursore del passo t: a che punto la forma non si riconosce più?',
+          'Genera prima di allenare e dopo 10 secondi di allenamento: cosa cambia?',
+          'Prova T = 10: la generazione è più precisa o meno?',
+        ],
+        question: 'Che differenza c’è con le GAN?',
+        answer:
+          'L’allenamento è un semplice problema di regressione (indovinare il rumore), stabile e senza gara tra due reti, e copre bene tutta la distribuzione. In cambio generare richiede T passi della rete invece di uno solo.',
       },
       {
         id: 'rl',

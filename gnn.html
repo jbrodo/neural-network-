@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Graph Neural Networks</title>
+  </head>
+  <body class="gnn-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html" class="active">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Graph Neural Networks: imparare dai vicini</h1>
+      <p>Molti dati sono <b>grafi</b>: persone e amicizie, molecole e legami, articoli e citazioni. Qui ogni nodo appartiene a una di tre comunità, ma conosciamo la comunità solo di pochissimi nodi. Una <b>GCN</b> (Graph Convolutional Network) indovina le altre facendo parlare ogni nodo con i suoi vicini: a ogni strato, ogni nodo fa la media delle informazioni dei vicini e la passa a una piccola rete densa.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="reset">↺ Ricomincia</button>
+      <button id="graph">Nuovo grafo</button>
+      <dl class="stats">
+        <div><dt>Passo</dt><dd id="step">0</dd></div>
+        <div><dt>GCN: nodi indovinati</dt><dd id="acc-gcn">–</dd></div>
+        <div><dt>MLP senza archi</dt><dd id="acc-mlp">–</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main gnn-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Il grafo</h2>
+        <canvas id="graph-canvas"></canvas>
+        <p class="hint" style="min-height: 0">Colore = comunità prevista (più pallido = meno sicura). Contorno nero spesso: i pochi nodi con l'etichetta nota, gli unici usati nella perdita. Croce rossa: previsione sbagliata. <b>Passa sopra un nodo</b> (o toccalo) per vedere il suo <b>campo recettivo</b>: i nodi che possono influenzarlo, a distanza al massimo pari al numero di strati.</p>
+        <p id="hover-info" class="hint" style="min-height: 1.4em"></p>
+      </section>
+      <section class="panel">
+        <h2>Allenamento</h2>
+        <div id="chart"></div>
+        <h2 style="margin-top: 14px">Come la GCN vede i nodi</h2>
+        <canvas id="embed"></canvas>
+        <p class="hint" style="min-height: 0">Ogni punto è un nodo, colorato con la sua comunità <b>vera</b>, posizionato secondo le attivazioni del primo strato nascosto (ridotte a 2 dimensioni con la PCA). Le caratteristiche d'ingresso sono solo «sono il nodo numero i»: tutto ciò che separa le comunità viene dagli archi.</p>
+        <p class="hint" style="min-height: 0">L'<b>MLP</b> di confronto è la stessa rete senza archi (Â = identità): per i nodi senza etichetta non ha nessun indizio e tira a indovinare. Prova ad alzare gli archi tra comunità diverse: i messaggi dei vicini diventano fuorvianti e anche la GCN fatica.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/gnn/main.ts"></script>
+  </body>
+</html>

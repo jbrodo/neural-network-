@@ -19,6 +19,16 @@ export function diverging(t: number, out: Uint8ClampedArray, offset: number): vo
   out[offset + 3] = 255;
 }
 
+/** Colore per t in [0, 1] (il segno viene ignorato): neutro → viola. Per mappe di incertezza. */
+export function sequential(t: number, out: Uint8ClampedArray, offset: number): void {
+  const k = Math.min(1, Math.abs(t));
+  const to = [106, 61, 154];
+  out[offset] = MID[0] + (to[0] - MID[0]) * k;
+  out[offset + 1] = MID[1] + (to[1] - MID[1]) * k;
+  out[offset + 2] = MID[2] + (to[2] - MID[2]) * k;
+  out[offset + 3] = 255;
+}
+
 /**
  * Porta l'uscita di un neurone in [-1, 1] per colorarla.
  * tanh è già in [-1, 1], la sigmoide va da 0 a 1; ReLU e lineare non hanno limiti,

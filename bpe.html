@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tokenizzazione BPE</title>
+  </head>
+  <body class="bpe-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html" class="active">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Tokenizzazione: come un modello di linguaggio legge il testo</h1>
+      <p>Le reti delle pagine RNN e Transformer leggono un carattere alla volta. I grandi modelli di linguaggio leggono invece <b>token</b>: pezzi di parola. Lettere singole sarebbero troppe da elaborare, parole intere troppe da tenere in un vocabolario (e le parole nuove resterebbero escluse). Il <b>Byte Pair Encoding</b> trova una via di mezzo partendo dalle lettere e fondendo, una alla volta, le coppie che si incontrano più spesso.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="step">Una fusione</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Fusioni</dt><dd id="n-merges">0</dd></div>
+        <div><dt>Vocabolario</dt><dd id="n-vocab">–</dd></div>
+        <div><dt>Token nel testo</dt><dd id="n-tokens">–</dd></div>
+        <div><dt>Caratteri per token</dt><dd id="ratio">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="optim-main bpe-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Il testo diviso in token</h2>
+        <p id="last-merge" class="last-merge"></p>
+        <div id="text" class="tok-text"></div>
+        <p class="hint" style="min-height: 0">Ogni riquadro colorato è un token. «▁» è lo spazio, attaccato all'inizio della parola che segue: così «▁va» (parola intera) e «va» (dentro «trova») restano token diversi. I token prodotti dall'ultima fusione hanno il contorno nero. Qui sono i primi proverbi; il conteggio vale per tutto il testo.</p>
+      </section>
+      <section class="panel">
+        <h2>Le fusioni, in ordine</h2>
+        <div class="merge-list-wrap"><table id="merges" class="opt-table merge-table"></table></div>
+        <h2 style="margin-top: 14px">Compressione</h2>
+        <div id="chart"></div>
+        <p class="hint" style="min-height: 0">Le prime fusioni rendono moltissimo (coppie come «▁c», «hi», «e▁»…): ognuna fa sparire centinaia di token. Poi il guadagno cala: le coppie rimaste sono sempre più rare. I modelli reali fanno da 30 000 a 200 000 fusioni su testi enormi, e scrivono circa 4 caratteri per token in inglese, meno in italiano.</p>
+      </section>
+    </main>
+
+    <h2 class="section-title">Prova con una frase tua</h2>
+    <main class="bpe-row">
+      <section class="panel">
+        <h2>Il vocabolario</h2>
+        <div id="vocab" class="vocab"></div>
+        <p class="hint" style="min-height: 0">I token più lunghi imparati finora. All'inizio ci sono solo le lettere comparse nel testo.</p>
+      </section>
+      <section class="panel bpe-try">
+        <h2>Tokenizza</h2>
+        <input id="sentence" type="text" class="text-input" value="chi va piano va sano e va lontano, ma chi programma reti neurali?" />
+        <div id="encoded" class="tok-text"></div>
+        <p id="encoded-info" class="hint" style="min-height: 0"></p>
+        <p class="hint" style="min-height: 0">Le parole frequenti nei proverbi diventano uno o due token; quelle mai viste («reti», «neurali») si spezzano in pezzi più piccoli, fino alle singole lettere. Nessuna parola è mai «sconosciuta». I modelli veri partono dai <b>byte</b> invece che dalle lettere, così anche emoji e alfabeti mai visti si possono scrivere. Qui una lettera assente dai proverbi resta un token a sé.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/bpe/main.ts"></script>
+  </body>
+</html>

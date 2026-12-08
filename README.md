@@ -91,6 +91,20 @@ Quattro pagine che usano un piccolo framework scritto da zero in `src/deep` (par
 - **RNN** (`rnn.html`): rete ricorrente a caratteri allenata sui proverbi italiani (`src/text/corpus.ts`) con backpropagation nel tempo troncata e taglio del gradiente. Mostra il testo generato (con temperatura), lo stato nascosto a ogni carattere con le previsioni, e la norma di ∂L/∂h<sub>t</sub> andando indietro nel tempo (gradienti che svaniscono). Si può incollare un proprio testo.
 - **Transformer** (`transformer.html`): un mini-GPT a caratteri (embedding + posizione, blocchi con attenzione causale multi-testa e MLP, LayerNorm, connessioni residue). Mostra le probabilità del prossimo carattere (cliccabili, per scrivere un token alla volta), la generazione e le matrici d'attenzione di ogni testa, con il testo colorato secondo dove guarda una posizione.
 
+## Valutare, fidarsi, capire
+
+- **Validazione e generalizzazione** (`validation.html`): train/validazione/test con arresto anticipato (curve di train e validazione, passo migliore, pazienza, test rivelato alla fine), prova di complessità con dieci reti da 1 a 64 neuroni per strato (la U dell'errore di validazione) e validazione incrociata k-fold con accuratezza media e deviazione (`src/validation`).
+- **Robustezza adversarial** (`adversarial.html`): attacchi FGSM e PGD, anche con bersaglio, sulla CNN delle cifre; originale, perturbazione amplificata e immagine avversaria con le probabilità prima e dopo; accuratezza al crescere di ε su 200 immagini di test confrontata con rumore casuale (`src/adversarial/attacks.ts`).
+- **Calibrazione e incertezza** (`calibration.html`): diagramma di affidabilità ed ECE della CNN prima e dopo il temperature scaling (T scelta su un set di calibrazione separato), istogramma della fiducia; in 2D una rete sola, un ensemble di cinque reti e il MC dropout, con le mappe del disaccordo (`src/calibration`).
+- **Interpretabilità avanzata** (`interp.html`): Integrated Gradients con baseline a scelta, cammino dalla baseline all'immagine e verifica della completezza; massimizzazione delle attivazioni per le classi e per i filtri del secondo strato, accanto alle immagini di test che li attivano di più (`src/interp/methods.ts`).
+
+## Altre architetture e altri modi di imparare
+
+- **Apprendimento contrastivo** (`contrastive.html`): SimCLR in miniatura su MNIST o Fashion-MNIST, senza etichette: due viste ritoccate per immagine, encoder denso a 32 dimensioni, perdita InfoNCE. Valutazione con k-NN usando solo 10 etichette per classe, confrontata con lo stesso k-NN sui pixel; spazio delle rappresentazioni (PCA) con le immagini più vicine al punto cliccato (`src/contrastive`, allenamento in un worker).
+- **Tokenizzazione BPE** (`bpe.html`): Byte Pair Encoding sui proverbi, una fusione alla volta, con il testo colorato per token, la tabella delle fusioni, il vocabolario, la compressione e la tokenizzazione di una frase scritta da chi usa la pagina (`src/bpe/bpe.ts`).
+- **Graph Neural Networks** (`gnn.html`): una GCN con matrici dense su un grafo a tre comunità (stochastic block model) con poche etichette note, confrontata con la stessa rete senza archi; disposizione a forze (d3-force), campo recettivo al passaggio del mouse e rappresentazioni del primo strato (`src/gnn/gcn.ts`).
+- **Modelli di diffusione** (`diffusion.html`): un DDPM in 2D sulle stesse distribuzioni della GAN, con rumore in avanti regolabile passo per passo e generazione all'indietro animata, traiettorie dei punti e frecce del denoising (`src/diffusion/ddpm.ts`).
+
 ## Struttura
 
 | Cartella | Contenuto |
@@ -107,6 +121,8 @@ Quattro pagine che usano un piccolo framework scritto da zero in `src/deep` (par
 | `src/cnn`, `src/autoencoder`, `src/rnn`, `src/transformer` | Modello, worker e pagina di ciascuna rete avanzata. |
 | `src/optim` | Superfici di perdita, ottimizzatori in 2D e confronto delle regolarizzazioni. |
 | `src/init`, `src/saliency`, `src/gan`, `src/rl` | Pagine di inizializzazione, salienza, GAN e reinforcement learning. |
+| `src/validation`, `src/adversarial`, `src/calibration`, `src/interp` | Pagine di validazione, attacchi avversari, calibrazione e interpretabilità avanzata. |
+| `src/contrastive`, `src/bpe`, `src/gnn`, `src/diffusion` | Apprendimento contrastivo (con worker), tokenizzazione BPE, GCN e modello di diffusione. |
 | `src/course` | Pagina del percorso guidato e testo delle lezioni. |
 | `src/text` | Testo dei proverbi e preparazione dei testi a caratteri. |
 | `public/mnist`, `public/fashion` | Sottoinsiemi di MNIST e Fashion-MNIST inclusi nel repo. |
