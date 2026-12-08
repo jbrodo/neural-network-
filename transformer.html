@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Transformer: attenzione e prossimo carattere</title>
+  </head>
+  <body class="gpt-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a><a href="./cnn.html">CNN (filtri)</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html" class="active">Transformer</a></nav>
+      <h1>Transformer</h1>
+      <p>Lo stesso compito della RNN (indovinare il carattere successivo) con l'idea alla base dei modelli linguistici moderni: l'<b>attenzione</b>. Invece di passarsi una memoria un passo alla volta, ogni posizione guarda direttamente tutte quelle precedenti e decide quanto "ascoltare" ciascuna. Per farlo calcola una <b>query</b> (cosa cerco), confrontata con la <b>chiave</b> di ogni posizione (cosa offro); i punteggi, passati per la softmax, dicono quanto prendere del <b>valore</b> di ciascuna. Questo è un transformer minuscolo, scritto da zero e allenato nel tuo browser sui proverbi.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Parametri</dt><dd id="param-count">–</dd></div>
+        <div><dt>Caratteri/s</dt><dd id="speed">–</dd></div>
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita valid.</dt><dd id="val-loss">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="seq-main">
+      <aside id="controls">
+        <details class="text-box">
+          <summary>Allena su un tuo testo</summary>
+          <textarea id="custom-text" rows="8" placeholder="Incolla qui un testo (meglio qualche migliaio di caratteri)…"></textarea>
+          <button id="use-text">Usa questo testo</button>
+          <button id="use-default">Torna ai proverbi</button>
+        </details>
+      </aside>
+
+      <section class="panel">
+        <h2>Prevedi il prossimo carattere</h2>
+        <div class="gen-controls">
+          <label>Testo <input id="prompt" value="chi va piano va sano e va " maxlength="200" class="wide-input" /></label>
+        </div>
+        <p class="hint" style="min-height: 0">Le probabilità che la rete dà al carattere successivo. <b>Clicca</b> un carattere per aggiungerlo al testo e vedere la previsione dopo: è così, un token alla volta, che scrivono i modelli linguistici.</p>
+        <div id="next" class="next-tokens"></div>
+        <div class="gen-controls">
+          <button id="generate">Continua da solo (80 caratteri)</button>
+          <button id="clear-prompt">Cancella</button>
+        </div>
+        <pre id="sample" class="sample short"></pre>
+      </section>
+
+      <section class="panel">
+        <h2>Perdita per carattere</h2>
+        <div id="loss"></div>
+        <p id="loss-hint" class="hint" style="min-height: 0"></p>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Dove guarda l'attenzione</h2>
+      <p class="hint" style="min-height: 0">Una matrice per ogni testa di ogni blocco, calcolata sugli ultimi caratteri del testo qui sopra. Riga = posizione che sta guardando (la query), colonna = posizione guardata; più è scuro, più attenzione. Il triangolo in alto a destra è vuoto: una posizione non può guardare il futuro (attenzione <b>causale</b>). Passa sopra una riga per vedere sul testo dove guarda quella posizione.</p>
+      <div id="heads" class="heads"></div>
+      <div id="focus" class="focus"></div>
+    </section>
+
+    <script type="module" src="/src/transformer/main.ts"></script>
+  </body>
+</html>

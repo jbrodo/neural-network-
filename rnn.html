@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete ricorrente: memoria e sequenze</title>
+  </head>
+  <body class="rnn-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a><a href="./cnn.html">CNN (filtri)</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html" class="active">RNN (sequenze)</a><a href="./transformer.html">Transformer</a></nav>
+      <h1>Rete ricorrente (RNN)</h1>
+      <p>Una RNN legge un testo <b>un carattere alla volta</b> e porta con sé una <b>memoria</b>: lo stato nascosto h, un vettore di numeri che a ogni passo viene aggiornato mescolando il carattere nuovo con la memoria di prima: h<sub>t</sub> = tanh(W<sub>x</sub>·x<sub>t</sub> + W<sub>h</sub>·h<sub>t−1</sub> + b). Da h la rete prova a indovinare il carattere successivo. Qui impara da un elenco di proverbi italiani.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Parametri</dt><dd id="param-count">–</dd></div>
+        <div><dt>Caratteri/s</dt><dd id="speed">–</dd></div>
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita valid.</dt><dd id="val-loss">–</dd></div>
+        <div><dt>Norma gradiente</dt><dd id="grad-norm">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="seq-main">
+      <aside id="controls">
+        <details class="text-box">
+          <summary>Allena su un tuo testo</summary>
+          <textarea id="custom-text" rows="8" placeholder="Incolla qui un testo (meglio qualche migliaio di caratteri)…"></textarea>
+          <button id="use-text">Usa questo testo</button>
+          <button id="use-default">Torna ai proverbi</button>
+        </details>
+      </aside>
+
+      <section class="panel">
+        <h2>Cosa scrive la rete</h2>
+        <div class="gen-controls">
+          <label>Inizio <input id="prompt" value="chi " maxlength="40" /></label>
+          <button id="generate">Genera</button>
+        </div>
+        <pre id="sample" class="sample"></pre>
+        <p class="hint" style="min-height: 0">La rete sceglie un carattere alla volta, a caso secondo le sue probabilità, e lo rimette in ingresso. All'inizio scrive lettere a caso; poi impara spazi, sillabe, parole e infine pezzi di proverbi. La temperatura (nei parametri) rende le scelte più prudenti (bassa) o più creative (alta).</p>
+      </section>
+
+      <section class="panel">
+        <h2>Perdita per carattere</h2>
+        <div id="loss"></div>
+        <p id="loss-hint" class="hint" style="min-height: 0"></p>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>La memoria nel tempo</h2>
+      <div class="gen-controls">
+        <label>Frase da analizzare <input id="probe" value="chi va piano va sano e va lontano." maxlength="60" class="wide-input" /></label>
+      </div>
+      <p class="hint" style="min-height: 0">Ogni colonna è un passo. <b>Stato nascosto</b>: una riga per neurone di memoria (blu positivo, arancio negativo); si vede come cambia a ogni carattere. <b>Previsione</b>: il carattere che la rete ritiene più probabile dopo quello letto; lo sfondo è tanto più blu quanto più probabilità ha dato al carattere giusto. Passa sopra una colonna per i dettagli.</p>
+      <div class="timeline-wrap">
+        <canvas id="timeline"></canvas>
+      </div>
+      <p id="timeline-info" class="hint timeline-info"></p>
+    </section>
+
+    <section class="panel wide">
+      <h2>Gradienti nel tempo</h2>
+      <p class="hint" style="min-height: 0">Per correggere l'errore sull'<b>ultimo</b> carattere della frase, la backpropagation torna indietro passo per passo attraverso la stessa matrice W<sub>h</sub> e la tanh. Le barre mostrano quanto gradiente arriva a ciascun passo (scala logaritmica, 1 = ultimo passo). Se si accorciano in fretta il gradiente <b>svanisce</b>: la rete fatica a imparare legami tra caratteri lontani. Se crescessero <b>esploderebbe</b>: per questo si taglia la norma del gradiente (vedi «Taglio gradiente»).</p>
+      <div class="timeline-wrap">
+        <canvas id="grads"></canvas>
+      </div>
+    </section>
+
+    <script type="module" src="/src/rnn/main.ts"></script>
+  </body>
+</html>
