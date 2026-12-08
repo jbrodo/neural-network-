@@ -68,6 +68,15 @@ All'avvio la pagina fa una verifica: un passo sulla GPU e lo stesso passo sulla 
 
 Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU e Adam a learning rate 0.01.
 
+## Reti avanzate
+
+Quattro pagine che usano un piccolo framework scritto da zero in `src/deep` (parametri con gradiente, Adam con taglio della norma, strati densi, convoluzionali, pooling, LayerNorm, attenzione), con gradient check in `tests/deep.test.ts` e `tests/sequence.test.ts`. Tutte si allenano in un Web Worker sulla CPU; la pagina riceve una copia dei pesi qualche volta al secondo e fa da sé i calcoli per le visualizzazioni.
+
+- **CNN** (`cnn.html`): conv → ReLU → max pooling → conv → ReLU → max pooling → denso, su MNIST o Fashion-MNIST. Mostra i filtri del primo strato accanto alle loro feature map, tutte le mappe intermedie per l'immagine disegnata, i filtri del secondo strato e la matrice di confusione. Circa 4 mila parametri, oltre il 95% sul test in meno di un'epoca.
+- **Autoencoder** (`autoencoder.html`): 784 → 128 → 32 → **2** → 32 → 128 → 784, allenato solo a ricostruire l'immagine (auto-supervisionato). Lo spazio latente 2D mostra le immagini di test colorate per classe (mai usata per allenare); passando sopra il piano il decodificatore genera un'immagine da quel punto, e sullo sfondo c'è la mappa di ciò che genera. Opzione «Pixel spenti» per un autoencoder che toglie il rumore.
+- **RNN** (`rnn.html`): rete ricorrente a caratteri allenata sui proverbi italiani (`src/text/corpus.ts`) con backpropagation nel tempo troncata e taglio del gradiente. Mostra il testo generato (con temperatura), lo stato nascosto a ogni carattere con le previsioni, e la norma di ∂L/∂h<sub>t</sub> andando indietro nel tempo (gradienti che svaniscono). Si può incollare un proprio testo.
+- **Transformer** (`transformer.html`): un mini-GPT a caratteri (embedding + posizione, blocchi con attenzione causale multi-testa e MLP, LayerNorm, connessioni residue). Mostra le probabilità del prossimo carattere (cliccabili, per scrivere un token alla volta), la generazione e le matrici d'attenzione di ogni testa, con il testo colorato secondo dove guarda una posizione.
+
 ## Struttura
 
 | Cartella | Contenuto |
@@ -80,6 +89,9 @@ Suggerimento per il piano 2D: la spirale è difficile. Prova `8, 8, 8` con ReLU 
 | `src/gpu` | Shader WGSL e motore di allenamento WebGPU. |
 | `src/mnist` | Pagine MNIST e Fashion-MNIST: caricamento dei file IDX, worker di allenamento, riquadro di disegno. |
 | `src/iris` | Pagina Iris e dati. |
+| `src/deep` | Framework per le reti avanzate: parametri, Adam, strati (denso, conv, pooling, attivazioni), operazioni su matrici, ciclo di allenamento dei worker. |
+| `src/cnn`, `src/autoencoder`, `src/rnn`, `src/transformer` | Modello, worker e pagina di ciascuna rete avanzata. |
+| `src/text` | Testo dei proverbi e preparazione dei testi a caratteri. |
 | `public/mnist`, `public/fashion` | Sottoinsiemi di MNIST e Fashion-MNIST inclusi nel repo. |
 | `tests` | Gradient check, apprendimento su XOR, dataset. |
 

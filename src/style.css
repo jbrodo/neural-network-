@@ -492,6 +492,260 @@ button:disabled {
   border-radius: 6px;
 }
 
+/* ---- Pagina CNN ---- */
+.stages {
+  display: grid;
+  gap: 14px;
+}
+.stage h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+}
+.stage h3 .shape {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 12px;
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.stage .hint {
+  min-height: 0;
+  margin: 0 0 6px;
+}
+.maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: flex-end;
+}
+.maps figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+canvas.map,
+canvas.kernel {
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: block;
+}
+.filters2 {
+  display: grid;
+  justify-content: start;
+  gap: 3px;
+  align-items: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+.filters2 .col-head {
+  text-align: center;
+}
+.filters2 .row-head {
+  padding-right: 4px;
+  text-align: right;
+}
+
+/* ---- Pagina autoencoder ---- */
+.ae-main {
+  grid-template-columns: 260px 474px 1fr;
+}
+.legend {
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+#latent {
+  display: block;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  margin-bottom: 8px;
+}
+canvas.big-digit {
+  width: 112px;
+  height: 112px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: block;
+}
+.gen-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.gen-row .hint {
+  flex: 1;
+}
+.pad.small-pad {
+  width: 180px;
+  height: 180px;
+}
+.pairs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pairs figure {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+.pairs canvas {
+  width: 52px;
+  height: 52px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  display: block;
+}
+
+/* ---- Pagine RNN e transformer ---- */
+.seq-main {
+  grid-template-columns: 260px minmax(0, 1fr) 450px;
+}
+.text-box {
+  margin-top: 10px;
+  font-size: 13px;
+}
+.text-box summary {
+  cursor: pointer;
+  color: var(--muted);
+}
+.text-box textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 6px 0;
+  font: 12px ui-monospace, monospace;
+}
+.gen-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.gen-controls input {
+  font: 13px ui-monospace, monospace;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  width: 140px;
+}
+.gen-controls input.wide-input {
+  width: min(420px, 80vw);
+}
+.sample {
+  white-space: pre-wrap;
+  font: 13px/1.5 ui-monospace, monospace;
+  background: #faf9f6;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 10px;
+  min-height: 180px;
+  max-height: 320px;
+  overflow: auto;
+  margin: 0 0 8px;
+}
+.timeline-wrap {
+  overflow-x: auto;
+}
+.timeline-wrap canvas {
+  display: block;
+}
+.timeline-info {
+  min-height: 2.6em;
+}
+
+.sample.short {
+  min-height: 60px;
+}
+.next-tokens {
+  display: grid;
+  gap: 3px;
+  margin-bottom: 10px;
+  max-width: 460px;
+}
+.next-row {
+  display: grid;
+  grid-template-columns: 28px 1fr 52px;
+  gap: 8px;
+  align-items: center;
+  padding: 2px 6px;
+  font-size: 12px;
+  text-align: left;
+}
+.next-row b {
+  font: 600 14px ui-monospace, monospace;
+  text-align: center;
+}
+.next-row .track {
+  height: 12px;
+}
+.next-row .bar {
+  display: block;
+  height: 12px;
+  background: var(--blue);
+  border-radius: 3px;
+  min-width: 1px;
+}
+.next-row .pct {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.heads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.heads figure {
+  margin: 0;
+}
+.heads figcaption {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.heads canvas {
+  display: block;
+  cursor: crosshair;
+}
+.focus {
+  margin-top: 10px;
+  overflow-x: auto;
+}
+.focus-line {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  margin: 2px 0;
+  white-space: nowrap;
+}
+.focus-label {
+  font-size: 11px;
+  color: var(--muted);
+  width: 44px;
+  flex: none;
+}
+.focus-char {
+  font: 14px ui-monospace, monospace;
+  width: 15px;
+  text-align: center;
+  border-radius: 2px;
+  flex: none;
+}
+.focus-char.query {
+  outline: 1.5px solid #111;
+}
+.focus-char.future {
+  color: #ccc;
+}
+
 /* ---- Schermi stretti (telefoni) ---- */
 @media (max-width: 900px) {
   body {
@@ -501,6 +755,8 @@ button:disabled {
   .mnist-main,
   .iris-main,
   .reg-main,
+  .ae-main,
+  .seq-main,
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -533,6 +789,7 @@ button:disabled {
     grid-template-columns: 100px 1fr 48px;
   }
   #boundary,
+  #latent,
   #curve {
     max-width: 100%;
     height: auto !important;

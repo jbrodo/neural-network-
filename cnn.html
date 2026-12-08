@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rete convoluzionale: filtri e feature map</title>
+  </head>
+  <body class="cnn-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a><a href="./cnn.html" class="active">CNN (filtri)</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a></nav>
+      <h1>Rete convoluzionale (CNN)</h1>
+      <p>Invece di collegare ogni pixel a ogni neurone, una CNN fa scorrere sull'immagine dei piccoli <b>filtri</b> (per esempio 5 × 5 pixel). Ogni filtro cerca lo stesso dettaglio in tutte le posizioni e produce una <b>feature map</b>: dove si accende, il dettaglio c'è. Il <b>pooling</b> poi rimpicciolisce le mappe tenendo il valore più forte di ogni quadratino. Allenala, disegna una cifra e segui il suo viaggio strato per strato.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Parametri</dt><dd id="param-count">–</dd></div>
+        <div><dt>Esempi/s</dt><dd id="speed">–</dd></div>
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Accuratezza train</dt><dd id="train-acc">–</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="mnist-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>Disegna</h2>
+        <div class="draw-row">
+          <div>
+            <canvas id="pad" class="pad"></canvas>
+            <div class="pad-buttons">
+              <button id="clear">Cancella</button>
+              <button id="sample">Immagine di test a caso</button>
+            </div>
+            <p id="sample-label" class="hint" style="min-height: 0"></p>
+          </div>
+          <div class="seen">
+            <span class="label">Cosa vede la rete (28 × 28)</span>
+            <canvas id="seen" width="28" height="28"></canvas>
+            <span class="label">Probabilità</span>
+            <div id="probs" class="probs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Perdita</h2>
+        <div id="loss"></div>
+        <h2>Accuratezza</h2>
+        <div id="acc"></div>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Il viaggio dell'immagine dentro la rete</h2>
+      <p class="hint" style="min-height: 0">Ogni riquadro è una feature map: più è blu, più il filtro ha trovato il suo dettaglio in quel punto. Nel primo strato, sopra ogni mappa c'è il filtro che l'ha prodotta (blu = peso positivo, arancio = negativo). Le forme sono canali × altezza × larghezza.</p>
+      <div id="stages" class="stages"></div>
+    </section>
+
+    <div class="row2">
+      <section class="panel">
+        <h2>Filtri del secondo strato</h2>
+        <p class="hint" style="min-height: 0">Ogni riga è un filtro del secondo strato: ha un nucleo 3 × 3 per ciascuna mappa del primo strato (le colonne) e le combina. Cerca dettagli più grandi e complessi: incroci, curve, tratti obliqui.</p>
+        <div id="filters2" class="filters2"></div>
+      </section>
+      <section class="panel">
+        <h2>Matrice di confusione (test)</h2>
+        <p id="confusion-hint" class="hint" style="min-height: 0">Riga = classe vera, colonna = classe prevista.</p>
+        <table id="confusion" class="confusion"></table>
+      </section>
+    </div>
+
+    <script type="module" src="/src/cnn/main.ts"></script>
+  </body>
+</html>

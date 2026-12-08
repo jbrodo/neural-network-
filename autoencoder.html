@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Autoencoder: lo spazio latente</title>
+  </head>
+  <body class="ae-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Piano 2D</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./iris.html">Fiori (Iris)</a><a href="./regression.html">Curva (regressione)</a><a href="./cnn.html">CNN (filtri)</a><a href="./autoencoder.html" class="active">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a></nav>
+      <h1>Autoencoder</h1>
+      <p>Un autoencoder impara senza etichette: deve <b>ricostruire l'immagine che riceve</b>. Il trucco è la strettoia in mezzo: il <b>codificatore</b> deve riassumere 784 pixel in soli <b>2 numeri</b> (il codice latente) e il <b>decodificatore</b> deve ridisegnare l'immagine partendo solo da quelli. Per riuscirci la rete scopre da sola cosa distingue le immagini, e immagini simili finiscono vicine nello spazio latente. È apprendimento <b>auto-supervisionato</b>: l'obiettivo viene dai dati stessi.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Parametri</dt><dd id="param-count">–</dd></div>
+        <div><dt>Esempi/s</dt><dd id="speed">–</dd></div>
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita train</dt><dd id="train-loss">–</dd></div>
+        <div><dt>Perdita test</dt><dd id="test-loss">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="ae-main">
+      <aside id="controls"></aside>
+
+      <section class="panel">
+        <h2>Lo spazio latente</h2>
+        <p class="hint" style="min-height: 0">Ogni punto è un'immagine di test, messa nella posizione (z₁, z₂) che le assegna il codificatore. Il colore è la classe vera, che la rete <b>non</b> ha mai visto: se i colori si raggruppano, ha scoperto le classi da sola. Passa sopra il piano (o trascina col dito) per generare un'immagine da qualsiasi punto.</p>
+        <div class="latent-wrap">
+          <canvas id="latent"></canvas>
+        </div>
+        <div id="legend" class="legend"></div>
+      </section>
+
+      <section class="panel">
+        <h2>Genera da un punto</h2>
+        <div class="gen-row">
+          <canvas id="gen" width="28" height="28" class="big-digit"></canvas>
+          <p id="gen-z" class="hint">Passa sopra lo spazio latente.</p>
+        </div>
+        <h2>Disegna e comprimi</h2>
+        <div class="draw-row">
+          <div>
+            <canvas id="pad" class="pad small-pad"></canvas>
+            <div class="pad-buttons">
+              <button id="clear">Cancella</button>
+              <button id="sample">Immagine di test a caso</button>
+            </div>
+          </div>
+          <div class="seen">
+            <span class="label">Ricostruzione dai 2 numeri</span>
+            <canvas id="recon" width="28" height="28" class="big-digit"></canvas>
+            <p id="draw-z" class="hint" style="min-height: 0"></p>
+          </div>
+        </div>
+        <h2>Perdita di ricostruzione</h2>
+        <div id="loss"></div>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Originali e ricostruzioni</h2>
+      <p id="recon-hint" class="hint" style="min-height: 0">In alto le immagini di test, sotto cosa ridisegna il decodificatore partendo dai 2 numeri del codice. All'inizio esce una macchia grigia uguale per tutte; poi compaiono le forme.</p>
+      <div id="pairs" class="pairs"></div>
+    </section>
+
+    <script type="module" src="/src/autoencoder/main.ts"></script>
+  </body>
+</html>
