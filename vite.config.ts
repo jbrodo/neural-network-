@@ -7,7 +7,9 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        main: fileURLToPath(new URL('./index.html', import.meta.url)),
+        index: fileURLToPath(new URL('./index.html', import.meta.url)),
+        piano: fileURLToPath(new URL('./piano.html', import.meta.url)),
+        optimizers: fileURLToPath(new URL('./optimizers.html', import.meta.url)),
         mnist: fileURLToPath(new URL('./mnist.html', import.meta.url)),
         fashion: fileURLToPath(new URL('./fashion.html', import.meta.url)),
         iris: fileURLToPath(new URL('./iris.html', import.meta.url)),

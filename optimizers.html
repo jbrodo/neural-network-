@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ottimizzatori e regolarizzazione</title>
+  </head>
+  <body class="optim-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./optimizers.html" class="active">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a></nav>
+      <h1>Ottimizzatori e regolarizzazione</h1>
+      <p>Allenare una rete vuol dire scendere lungo la superficie della perdita. <b>Come</b> si scende lo decide l'ottimizzatore; <b>dove</b> conviene arrivare, cioè a una soluzione che funzioni anche su dati nuovi, è il compito della regolarizzazione.</p>
+    </header>
+
+    <h2 class="section-title">1. Quattro modi di scendere</h2>
+    <section class="toolbar">
+      <button id="opt-play" class="primary">▶ Avvia</button>
+      <button id="opt-reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Passo</dt><dd id="opt-step">0</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="opt-controls"></aside>
+      <section class="panel">
+        <h2 id="surface-title">Superficie</h2>
+        <p id="surface-text" class="hint" style="min-height: 0"></p>
+        <canvas id="surface"></canvas>
+        <p class="hint" style="min-height: 0">Il colore è la perdita (più scuro = più bassa), le linee uniscono i punti con la stessa perdita. <b>Clicca</b> sulla mappa per scegliere da dove partire.</p>
+      </section>
+      <section class="panel">
+        <h2>Perdita a ogni passo</h2>
+        <div id="opt-chart"></div>
+        <table id="opt-table" class="opt-table"></table>
+      </section>
+    </main>
+
+    <h2 class="section-title" id="regolarizzazione">2. Regolarizzazione: imparare senza imparare a memoria</h2>
+    <section class="toolbar">
+      <button id="reg-play" class="primary">▶ Avvia</button>
+      <button id="reg-reset">↺ Ricomincia</button>
+      <button id="reg-data">Nuovi dati</button>
+      <dl class="stats">
+        <div><dt>Passi</dt><dd id="reg-step">0</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="reg-controls"></aside>
+      <section class="panel">
+        <h2>Quattro reti, stessi dati, stessi pesi iniziali</h2>
+        <p class="hint" style="min-height: 0">Due strati nascosti grandi e pochi punti di addestramento (contorno bianco), con un po' di rumore: senza freni la rete disegna un confine tortuoso per accontentare ogni punto. I punti di test (contorno nero) mostrano se il confine funziona su dati mai visti.</p>
+        <div id="reg-cards" class="reg-cards"></div>
+      </section>
+      <section class="panel">
+        <h2>Perdita: train (tratteggio) e test</h2>
+        <div id="reg-chart"></div>
+        <p class="hint" style="min-height: 0">Il segnale dell'overfitting è la <b>distanza</b> tra le due curve dello stesso colore: la perdita di train scende quasi a zero mentre quella di test risale, perché la rete diventa sicurissima anche quando sbaglia. Le regolarizzazioni tengono le curve più vicine. Non c'è un vincitore fisso: dipende da dati, dimensione della rete e intensità; prova a cambiarle.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/optim/main.ts"></script>
+  </body>
+</html>

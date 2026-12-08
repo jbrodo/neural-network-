@@ -149,7 +149,9 @@ path.link.dim {
   stroke-opacity: 0.06 !important;
 }
 
-#controls .lil-gui {
+#controls .lil-gui,
+#opt-controls .lil-gui,
+#reg-controls .lil-gui {
   --background-color: var(--panel);
   --widget-color: #efefeb;
   --hover-color: #e4e4de;
@@ -746,6 +748,203 @@ canvas.big-digit {
   color: #ccc;
 }
 
+/* ---- Pagina ottimizzatori ---- */
+.section-title {
+  font-size: 18px;
+  margin: 22px 0 10px;
+}
+.optim-main {
+  grid-template-columns: 260px 474px 1fr;
+  margin-bottom: 8px;
+}
+#surface {
+  display: block;
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+  margin: 6px 0;
+}
+i.dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: baseline;
+}
+.opt-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  margin-top: 10px;
+  width: 100%;
+}
+.opt-table th {
+  text-align: left;
+  color: var(--muted);
+  font-weight: 600;
+}
+.opt-table td,
+.opt-table th {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--border);
+}
+.opt-table .rule {
+  font: 11px ui-monospace, monospace;
+  color: var(--muted);
+}
+.opt-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.multi-chart {
+  display: block;
+}
+.reg-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 200px);
+  gap: 12px;
+}
+.reg-card {
+  margin: 0;
+}
+.reg-card figcaption {
+  font-size: 13px;
+  margin-bottom: 4px;
+}
+.reg-card canvas {
+  display: block;
+  border-radius: 4px;
+}
+.reg-card .hint {
+  min-height: 0;
+  margin: 2px 0 0;
+}
+.reg-metrics {
+  font-size: 12px;
+  margin: 4px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Percorso guidato ---- */
+.course-progress {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.progress-bar {
+  height: 8px;
+  background: #e4e2dc;
+  border-radius: 4px;
+  margin-top: 6px;
+  overflow: hidden;
+}
+#progress-fill {
+  height: 100%;
+  width: 0;
+  background: var(--blue);
+  transition: width 0.3s;
+}
+.chapter-title {
+  font-size: 19px;
+  margin: 26px 0 2px;
+}
+.chapter-intro {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 14px;
+}
+.lesson {
+  background: var(--panel, #fff);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.lesson.done {
+  border-color: #8fbf9a;
+  background: #f5fbf6;
+}
+.lesson-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.lesson-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+.lesson-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--text);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  font-weight: 600;
+}
+.lesson.done .lesson-num {
+  background: #2f7d4a;
+}
+.lesson-learn {
+  margin: 0;
+  line-height: 1.5;
+}
+.lesson-sub {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  margin-top: 4px;
+}
+.lesson-try {
+  margin: 0;
+  padding-left: 20px;
+  line-height: 1.45;
+}
+.lesson-try li {
+  margin-bottom: 3px;
+}
+.lesson-q summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.lesson-q p {
+  margin: 6px 0 0;
+  color: #333;
+  line-height: 1.5;
+}
+.lesson-foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.lesson-open {
+  background: var(--blue);
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+.lesson-foot label {
+  color: var(--muted);
+  cursor: pointer;
+}
+
 /* ---- Schermi stretti (telefoni) ---- */
 @media (max-width: 900px) {
   body {
@@ -757,6 +956,7 @@ canvas.big-digit {
   .reg-main,
   .ae-main,
   .seq-main,
+  .optim-main,
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -767,7 +967,9 @@ canvas.big-digit {
   .panel {
     overflow-x: auto;
   }
-  #controls .lil-gui {
+  #controls .lil-gui,
+  #opt-controls .lil-gui,
+  #reg-controls .lil-gui {
     width: 100% !important;
   }
   .stats {
@@ -790,9 +992,18 @@ canvas.big-digit {
   }
   #boundary,
   #latent,
-  #curve {
+  #surface,
+  #curve,
+  .reg-card canvas {
     max-width: 100%;
     height: auto !important;
+  }
+  .reg-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .course-progress,
+  .lessons {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
