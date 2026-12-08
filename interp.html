@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interpretabilità avanzata</title>
+  </head>
+  <body class="interp-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html" class="active">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Interpretabilità avanzata: attribuzioni oneste e che cosa cercano i filtri</h1>
+      <p>Nella pagina sulla salienza il gradiente diceva quali pixel contano. Qui facciamo due passi in più. <b>Integrated Gradients</b> distribuisce il punteggio di una classe tra i pixel in modo che i conti tornino. La <b>visualizzazione delle caratteristiche</b> ribalta la domanda: invece di chiedere «perché questa immagine?» chiede «quale immagine accende di più questo neurone?».</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Accuratezza test</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <h2 class="section-title">1. Integrated Gradients</h2>
+    <main class="mnist-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <div class="pad-buttons">
+          <button id="sample">Immagine di test a caso</button>
+          <button id="error">Un errore della rete</button>
+        </div>
+        <p id="ig-title" class="hint" style="min-height: 1.4em"></p>
+        <div class="sal-grid ig-grid">
+          <figure><canvas id="c-img" width="28" height="28"></canvas><figcaption><b>Immagine</b></figcaption></figure>
+          <figure><canvas id="c-base" width="28" height="28"></canvas><figcaption><b>Baseline</b><br>Il punto di partenza: «nessuna informazione».</figcaption></figure>
+          <figure><canvas id="c-ig" width="28" height="28"></canvas><figcaption><b>Integrated Gradients</b><br>Blu: il pixel spinge verso la classe. Arancio: contro.</figcaption></figure>
+          <figure><canvas id="c-grad" width="28" height="28"></canvas><figcaption><b>Gradiente semplice</b><br>Per confronto: dice solo come reagirebbe a un piccolo ritocco.</figcaption></figure>
+        </div>
+        <p id="completeness" class="verdict"></p>
+      </section>
+      <section class="panel">
+        <h2>Il cammino dalla baseline all'immagine</h2>
+        <div id="path-strip" class="path-strip"></div>
+        <div id="path-chart"></div>
+        <p class="hint" style="min-height: 0">Integrated Gradients accende l'immagine un po' alla volta, dalla baseline (α = 0) all'originale (α = 1), e somma i gradienti lungo il cammino. Il gradiente semplice guarda solo l'ultimo punto, dove spesso la rete è già <b>saturata</b> (la probabilità è ferma vicino al 100%) e il gradiente è quasi nullo: la curva lo mostra. Per questo IG dà mappe più complete.</p>
+        <p class="hint" style="min-height: 0"><b>Completezza</b>: la somma di tutte le attribuzioni è uguale alla differenza di punteggio tra immagine e baseline. Una mappa di attribuzione che non torna con i conti potrebbe inventare o dimenticare qualcosa. La scelta della baseline conta: prova «sfocata» o «rumore».</p>
+      </section>
+    </main>
+
+    <h2 class="section-title">2. Che cosa cerca ogni classe</h2>
+    <section class="panel wide">
+      <div class="toolbar inline">
+        <button id="viz-classes">Genera le immagini ideali delle classi</button>
+        <span id="viz-status" class="hint"></span>
+      </div>
+      <div id="class-viz" class="all-classes"></div>
+      <p class="hint" style="min-height: 0">Partendo da un'immagine grigia la modifichiamo con la salita del gradiente: non sui pesi ma sui pixel, per far crescere il più possibile il punteggio di una classe (<b>activation maximization</b>). Il risultato non è un esempio realistico: è ciò che la rete considera «il più 7 possibile». Spesso si riconoscono tratti della cifra, circondati da pixel che servono solo a escludere le altre classi.</p>
+    </section>
+
+    <h2 class="section-title">3. I filtri del secondo strato convoluzionale</h2>
+    <section class="panel wide">
+      <div class="toolbar inline">
+        <button id="viz-filters">Analizza i filtri</button>
+        <span id="filter-status" class="hint"></span>
+      </div>
+      <div id="filter-rows" class="filter-rows"></div>
+      <p class="hint" style="min-height: 0">Per ognuno dei 16 filtri: a sinistra l'immagine costruita per accenderlo al massimo, a destra le 6 immagini di test (su 1000) che lo accendono di più. Due modi complementari di capire un neurone: uno inventa, l'altro cerca tra i dati veri. Alcuni filtri rispondono a tratti precisi (curve in alto, linee verticali, incroci); altri sono difficili da descrivere, e anche questo è un risultato.</p>
+    </section>
+
+    <script type="module" src="/src/interp/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Robustezza adversarial</title>
+  </head>
+  <body class="adv-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html" class="active">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Robustezza adversarial: ingannare la rete</h1>
+      <p>Per allenare una rete si calcola come cambiare i <b>pesi</b> per ridurre l'errore. Con lo stesso gradiente si può calcolare come cambiare i <b>pixel</b> per aumentarlo. Il risultato è un'immagine che a noi sembra identica ma che la rete classifica in modo sbagliato e con sicurezza: un <b>esempio avversario</b>.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Accuratezza test (immagini pulite)</dt><dd id="test-acc">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="mnist-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>L'attacco su un'immagine</h2>
+        <div class="pad-buttons">
+          <button id="sample">Immagine di test a caso</button>
+          <button id="next">Successiva</button>
+        </div>
+        <div class="adv-row">
+          <figure><canvas id="c-orig" width="28" height="28"></canvas><figcaption>Originale</figcaption></figure>
+          <span class="op">+</span>
+          <figure><canvas id="c-pert" width="28" height="28"></canvas><figcaption id="pert-cap">Perturbazione</figcaption></figure>
+          <span class="op">=</span>
+          <figure><canvas id="c-adv" width="28" height="28"></canvas><figcaption>Avversaria</figcaption></figure>
+        </div>
+        <p id="verdict" class="verdict"></p>
+        <div class="adv-probs">
+          <div><span class="label">La rete sull'originale</span><div id="p-orig" class="probs"></div></div>
+          <div><span class="label">La rete sull'avversaria</span><div id="p-adv" class="probs"></div></div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>Come funziona</h2>
+        <p class="hint" style="min-height: 0"><b>FGSM</b> (Fast Gradient Sign Method) fa un solo passo: sposta ogni pixel di ±ε nella direzione che fa salire di più la perdita, cioè secondo il <b>segno</b> del gradiente. <b>PGD</b> fa tanti passi piccoli e dopo ognuno riporta i pixel entro ±ε dall'originale: è più lento ma trova perturbazioni molto più efficaci. Il <b>rumore casuale</b> della stessa ampiezza serve da confronto: la rete se ne accorge appena.</p>
+        <p class="hint" style="min-height: 0">Con un <b>bersaglio</b> l'attacco non si accontenta di un errore qualsiasi: scende sulla perdita della classe scelta, per far dire alla rete proprio quella.</p>
+        <p class="hint" style="min-height: 0">Nella perturbazione il <span style="color: var(--blue)">blu</span> aggiunge inchiostro al pixel, l'<span style="color: var(--orange)">arancio</span> lo toglie. È amplificata per renderla visibile; nell'immagine avversaria compare con la sua ampiezza vera.</p>
+        <p class="hint" style="min-height: 0">Perché succede? La rete somma centinaia di pixel: tanti ritocchi minuscoli, tutti nella direzione giusta, si sommano in un grande cambiamento del punteggio. Una difesa è l'<b>addestramento avversario</b>: aggiungere al train esempi attaccati con la loro etichetta vera.</p>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Accuratezza al crescere di ε</h2>
+      <div class="toolbar inline">
+        <button id="measure">Misura su 200 immagini di test</button>
+        <span id="measure-status" class="hint"></span>
+      </div>
+      <div id="eps-chart"></div>
+      <p class="hint" style="min-height: 0">Per ogni ε si attaccano le stesse 200 immagini. Con ε = 0 si legge l'accuratezza normale. Il rumore casuale quasi non la tocca, FGSM la fa crollare, PGD ancora di più: la rete è accurata ma non <b>robusta</b>. Prova a misurare all'inizio dell'allenamento e dopo qualche epoca.</p>
+    </section>
+
+    <script type="module" src="/src/adversarial/main.ts"></script>
+  </body>
+</html>

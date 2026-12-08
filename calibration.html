@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calibrazione e incertezza</title>
+  </head>
+  <body class="calib-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html" class="active">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Calibrazione e incertezza</h1>
+      <p>Una rete non dice solo «è un 7»: dice «è un 7 al 97%». Ma quel 97% è affidabile? Una rete è <b>calibrata</b> se, tra tutte le volte che dice 97%, ha ragione circa 97 volte su 100. E quando la domanda è lontana da tutto ciò che ha visto, vorremmo che lo ammettesse: è la sua <b>incertezza</b>.</p>
+    </header>
+
+    <h2 class="section-title">1. La fiducia della rete è onesta?</h2>
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset" title="Nuovi pesi casuali">↺ Ricomincia</button>
+      <button id="measure">Misura la calibrazione</button>
+      <dl class="stats">
+        <div><dt>Epoca</dt><dd id="epoch">0</dd></div>
+        <div><dt>Accuratezza</dt><dd id="acc">–</dd></div>
+        <div><dt>ECE prima</dt><dd id="ece0">–</dd></div>
+        <div><dt>T scelta</dt><dd id="temp">–</dd></div>
+        <div><dt>ECE dopo</dt><dd id="ece1">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+    <main class="mnist-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Diagramma di affidabilità</h2>
+        <div class="calib-pair">
+          <figure><canvas id="rel0"></canvas><figcaption>Così com'è (T = 1)</figcaption></figure>
+          <figure><canvas id="rel1"></canvas><figcaption id="rel1-cap">Con temperature scaling</figcaption></figure>
+        </div>
+        <p class="hint" style="min-height: 0">Le risposte si raggruppano per fiducia (da 0–10% a 90–100%). Ogni barra è la percentuale di risposte <b>giuste</b> in quel gruppo; la linea tratteggiata è la calibrazione perfetta. Barre sotto la diagonale (zona rossa): la rete è <b>troppo sicura</b>. Sopra: troppo prudente. L'<b>ECE</b> è la distanza media dalla diagonale, pesata sul numero di risposte.</p>
+      </section>
+      <section class="panel">
+        <h2>Quanto è sicura, di solito</h2>
+        <canvas id="hist"></canvas>
+        <p class="hint" style="min-height: 0">Istogramma della fiducia sulle 2000 immagini di valutazione, prima (grigio) e dopo (viola) il temperature scaling.</p>
+        <p class="hint" style="min-height: 0"><b>Temperature scaling</b>: si dividono tutti i logit per un numero T prima della softmax. T &gt; 1 ammorbidisce le probabilità, T &lt; 1 le rende più nette. La risposta (la classe più probabile) non cambia mai, quindi l'accuratezza resta identica: cambia solo quanto la rete si dice sicura. T si sceglie su 1000 immagini di <b>calibrazione</b> separate da quelle su cui si misura.</p>
+        <p class="hint" style="min-height: 0">Questa piccola rete, allenata poco, di solito è già abbastanza calibrata. Le reti moderne, molto grandi e allenate a lungo, tendono invece a essere <b>troppo sicure</b> (Guo e colleghi, 2017): per questo il temperature scaling è diventato un passo standard. Lascia allenare per qualche epoca e misura di nuovo.</p>
+      </section>
+    </main>
+
+    <h2 class="section-title" id="incertezza">2. Sapere di non sapere</h2>
+    <section class="toolbar">
+      <button id="u-play" class="primary">▶ Avvia</button>
+      <button id="u-reset">↺ Ricomincia</button>
+      <button id="u-data">Nuovi dati</button>
+      <dl class="stats">
+        <div><dt>Passi</dt><dd id="u-step">0</dd></div>
+      </dl>
+    </section>
+    <main class="optim-main">
+      <aside id="u-controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Quattro modi di guardare la stessa rete</h2>
+        <div id="u-cards" class="reg-cards"></div>
+      </section>
+      <section class="panel">
+        <h2>Cosa guardare</h2>
+        <p class="hint" style="min-height: 0">Una rete sola, lontano dai punti, risponde con la stessa sicurezza che ha vicino ai dati: lo sfondo è blu o arancio pieno anche negli angoli dove non ha mai visto niente. La sua probabilità misura l'incertezza dei <b>dati</b> (punti mescolati), non quella del <b>modello</b> (zone mai viste).</p>
+        <p class="hint" style="min-height: 0"><b>Ensemble</b>: cinque reti uguali, con pesi iniziali diversi, allenate sugli stessi punti. Dove i dati ci sono sono d'accordo; altrove ognuna inventa un confine suo. Il <b>disaccordo</b> (la deviazione standard delle cinque probabilità, in viola) è una misura semplice e robusta dell'incertezza del modello.</p>
+        <p class="hint" style="min-height: 0"><b>MC dropout</b>: una sola rete allenata con il dropout, interrogata 20 volte <i>lasciando acceso</i> il dropout. Ogni volta è una rete un po' diversa: è un ensemble quasi gratis, anche se di solito un po' meno affidabile.</p>
+        <p class="hint" style="min-height: 0">Prova con pochi punti: le zone viola si allargano. Con tanti punti si restringono attorno al confine, dove l'incertezza resta perché i dati stessi sono ambigui.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/calibration/main.ts"></script>
+  </body>
+</html>

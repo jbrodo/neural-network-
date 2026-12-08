@@ -12,6 +12,8 @@ export class BoundaryView {
   private train: Dataset | null = null;
   private test: Dataset | null = null;
   showTest = false;
+  /** Tavolozza dello sfondo (di default arancio–blu). */
+  color: ((t: number, out: Uint8ClampedArray, offset: number) => void) | undefined = undefined;
   /** Punto evidenziato dall'animazione passo per passo. */
   highlight: [number, number] | null = null;
 
@@ -26,7 +28,7 @@ export class BoundaryView {
 
   draw(values: ArrayLike<number>, G: number, norm: (v: number) => number): void {
     const { ctx, canvas } = this;
-    paintGrid(ctx, values, G, norm);
+    paintGrid(ctx, values, G, norm, true, this.color);
     const s = canvas.width / (2 * DOMAIN);
     const dpr = canvas.width / this.size;
     const toPx = (v: number) => (v + DOMAIN) * s;

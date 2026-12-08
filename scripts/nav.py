@@ -11,10 +11,18 @@ PAGES = [
     ('fashion.html', 'Moda (Fashion-MNIST)'),
     ('cnn.html', 'CNN (filtri)'),
     ('saliency.html', 'Salienza'),
+    ('interp.html', 'Interpretabilità'),
     ('autoencoder.html', 'Autoencoder'),
+    ('contrastive.html', 'Contrastivo'),
+    ('validation.html', 'Validazione'),
+    ('adversarial.html', 'Adversarial'),
+    ('calibration.html', 'Calibrazione'),
     ('rnn.html', 'RNN (sequenze)'),
+    ('bpe.html', 'Token (BPE)'),
     ('transformer.html', 'Transformer'),
+    ('gnn.html', 'GNN (grafi)'),
     ('gan.html', 'GAN'),
+    ('diffusion.html', 'Diffusione'),
     ('rl.html', 'Reinforcement learning'),
 ]
 root = pathlib.Path(__file__).resolve().parent.parent

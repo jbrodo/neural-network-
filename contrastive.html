@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Apprendimento contrastivo</title>
+  </head>
+  <body class="contrastive-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html" class="active">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Apprendimento contrastivo: imparare senza etichette</h1>
+      <p>Etichettare i dati costa; le immagini senza etichetta invece abbondano. L'apprendimento <b>contrastivo</b> (qui alla SimCLR) usa solo le immagini: di ognuna crea due versioni ritoccate, e allena una rete a dare a queste due <b>gemelle</b> rappresentazioni vicine e a tutte le altre immagini del batch rappresentazioni lontane. Per riuscirci la rete deve capire che cosa resta uguale sotto i ritocchi: la forma della cifra.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary" disabled>Caricamento…</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Perdita InfoNCE</dt><dd id="loss">–</dd></div>
+        <div><dt>Gemella trovata</dt><dd id="top1">–</dd></div>
+        <div><dt>k-NN, 10 etichette per classe</dt><dd id="knn">–</dd></div>
+        <div><dt>Stesso k-NN sui pixel</dt><dd id="pixel">–</dd></div>
+      </dl>
+    </section>
+    <p id="status" class="status"></p>
+
+    <main class="mnist-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>Le coppie di viste</h2>
+        <div id="views" class="views"></div>
+        <button id="new-views">Altri ritocchi</button>
+        <p class="hint" style="min-height: 0">Per ogni immagine: l'originale e due viste con spostamento, contrasto, rumore e un quadrato cancellato scelti a caso. In un batch di 64 immagini ci sono 128 viste: per ognuna la rete deve riconoscere, tra le altre 127, la sua gemella. «Gemella trovata» dice quante volte ci riesce.</p>
+        <h2 style="margin-top: 14px">Quanto servono le rappresentazioni</h2>
+        <div id="chart"></div>
+        <p class="hint" style="min-height: 0">Le etichette non servono per allenare, solo per misurare. Prendiamo appena 100 immagini etichettate (10 per cifra) e classifichiamo 1000 immagini di test con il vicino più simile (<b>k-NN</b>). Sui pixel grezzi funziona così così; sulle 32 rappresentazioni imparate senza etichette funziona meglio, e migliora con l'allenamento.</p>
+      </section>
+      <section class="panel">
+        <h2>Lo spazio delle rappresentazioni</h2>
+        <canvas id="space"></canvas>
+        <p class="hint" style="min-height: 0">Le 1000 immagini di test, ridotte da 32 a 2 dimensioni con la PCA. Il colore è la cifra vera, che la rete non ha mai visto: se compaiono gruppi dello stesso colore, la rete ha scoperto le classi da sola. <b>Clicca un punto</b> per vedere le immagini più vicine a lui nello spazio a 32 dimensioni.</p>
+        <div id="neighbors" class="neighbors"></div>
+        <div id="space-legend" class="legend"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/contrastive/main.ts"></script>
+  </body>
+</html>

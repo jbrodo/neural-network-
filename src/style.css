@@ -151,7 +151,8 @@ path.link.dim {
 
 #controls .lil-gui,
 #opt-controls .lil-gui,
-#reg-controls .lil-gui {
+#reg-controls .lil-gui,
+.light-gui .lil-gui {
   --background-color: var(--panel);
   --widget-color: #efefeb;
   --hover-color: #e4e4de;
@@ -1064,6 +1065,307 @@ i.dot {
   text-align: center;
 }
 
+/* ---- Validazione ---- */
+label.check {
+  display: block;
+  font-size: 13px;
+  margin: 8px 0 4px;
+}
+.test-box {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  background: #fbfbf9;
+}
+.test-box .hint {
+  margin: 6px 0 0;
+}
+.thumbs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 108px);
+  gap: 8px;
+}
+.thumb {
+  margin: 0;
+  padding: 2px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+.thumb.chosen {
+  border-color: #222;
+}
+.thumb canvas {
+  display: block;
+  border-radius: 4px;
+}
+.thumb figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+#es-boundary,
+#kf-strip,
+#cx-chart {
+  display: block;
+  border-radius: 6px;
+}
+
+/* ---- Adversarial ---- */
+.adv-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 6px;
+}
+.adv-row figure {
+  margin: 0;
+  flex: 1 1 0;
+  min-width: 0;
+}
+.adv-row canvas {
+  width: 100%;
+  max-width: 140px;
+  aspect-ratio: 1;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  display: block;
+}
+.adv-row figcaption {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.adv-row .op {
+  font-size: 20px;
+  color: var(--muted);
+}
+.verdict {
+  font-size: 13px;
+  line-height: 1.5;
+  min-height: 3em;
+}
+.verdict .bad {
+  color: #c0392b;
+  font-weight: 600;
+}
+.verdict .good {
+  color: #2e7d32;
+  font-weight: 600;
+}
+.adv-probs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.adv-probs .label {
+  display: block;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.toolbar.inline {
+  border: none;
+  padding: 0;
+  margin: 4px 0 10px;
+}
+
+/* ---- Calibrazione ---- */
+.calib-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.calib-pair figure {
+  margin: 0;
+}
+.calib-pair figcaption {
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+#rel0,
+#rel1,
+#hist {
+  display: block;
+}
+
+/* ---- GNN ---- */
+#graph-canvas {
+  display: block;
+  border-radius: 6px;
+  background: #fbfbf9;
+  touch-action: none;
+}
+#embed {
+  display: block;
+  border-radius: 6px;
+  background: #fbfbf9;
+}
+
+/* ---- Diffusione ---- */
+#forward,
+#reverse {
+  display: block;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+label.check.inline-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 0 6px;
+}
+.diff-main {
+  grid-template-columns: 260px 1fr 1fr;
+}
+
+/* ---- BPE ---- */
+.tok-text {
+  font: 13px ui-monospace, monospace;
+  line-height: 2;
+  margin: 6px 0;
+}
+.tok {
+  display: inline-block;
+  padding: 0 3px;
+  margin: 1px 1px;
+  border-radius: 3px;
+  font: 13px ui-monospace, monospace;
+  line-height: 1.5;
+  white-space: pre;
+  border: 1px solid transparent;
+}
+.tok.new {
+  border-color: #111;
+}
+.last-merge {
+  font-size: 13px;
+  min-height: 1.6em;
+  margin: 0 0 6px;
+}
+.merge-list-wrap {
+  max-height: 260px;
+  overflow-y: auto;
+}
+.merge-table td {
+  padding: 2px 6px;
+}
+.vocab {
+  line-height: 1.9;
+}
+.bpe-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+.text-input {
+  width: 100%;
+  box-sizing: border-box;
+  font: 14px system-ui;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* ---- Contrastive ---- */
+.views {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  gap: 6px 18px;
+  margin-bottom: 8px;
+}
+.view-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.view-row canvas,
+.neighbors canvas {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.view-row .arrow {
+  color: var(--muted);
+  margin: 0 2px;
+}
+#space {
+  display: block;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+.neighbors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+  min-height: 0;
+}
+.neighbors figure {
+  margin: 0;
+}
+.neighbors figcaption {
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+}
+.neighbors figcaption.bad {
+  color: #c0392b;
+  font-weight: 600;
+}
+
+/* ---- Interpretabilità avanzata ---- */
+.path-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.path-strip figure,
+.filter-row figure {
+  margin: 0;
+}
+.path-strip canvas,
+.filter-row canvas {
+  width: 44px;
+  height: 44px;
+  image-rendering: pixelated;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  display: block;
+}
+.path-strip figcaption,
+.filter-row figcaption {
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.filter-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+  gap: 8px 18px;
+  margin-bottom: 8px;
+}
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.filter-head {
+  font-size: 11px;
+  color: var(--muted);
+  width: 46px;
+}
+.filter-row .ideal canvas {
+  border: 2px solid #6a3d9a;
+  margin-right: 8px;
+}
+
 /* ---- Schermi stretti (telefoni) ---- */
 @media (max-width: 900px) {
   body {
@@ -1076,6 +1378,7 @@ i.dot {
   .ae-main,
   .seq-main,
   .optim-main,
+  .bpe-row,
   .row2 {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1088,7 +1391,8 @@ i.dot {
   }
   #controls .lil-gui,
   #opt-controls .lil-gui,
-  #reg-controls .lil-gui {
+  #reg-controls .lil-gui,
+  .light-gui .lil-gui {
     width: 100% !important;
   }
   .stats {
@@ -1118,12 +1422,32 @@ i.dot {
   #grad-plot,
   #surface,
   #curve,
+  #es-boundary,
+  #cx-chart,
+  #hist,
+  #space,
+  #forward,
+  #reverse,
+  #graph-canvas,
+  #embed,
+  .wide .multi-chart,
+  #kf-strip,
   .reg-card canvas {
     max-width: 100%;
     height: auto !important;
   }
   .reg-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .adv-probs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filter-rows {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .filter-row canvas {
+    width: 36px;
+    height: 36px;
   }
   .course-progress,
   .lessons {

@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Modelli di diffusione</title>
+  </head>
+  <body class="diffusion-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./interp.html">Interpretabilità</a><a href="./autoencoder.html">Autoencoder</a><a href="./contrastive.html">Contrastivo</a><a href="./validation.html">Validazione</a><a href="./adversarial.html">Adversarial</a><a href="./calibration.html">Calibrazione</a><a href="./rnn.html">RNN (sequenze)</a><a href="./bpe.html">Token (BPE)</a><a href="./transformer.html">Transformer</a><a href="./gnn.html">GNN (grafi)</a><a href="./gan.html">GAN</a><a href="./diffusion.html" class="active">Diffusione</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Modelli di diffusione: dal rumore ai dati</h1>
+      <p>Rovinare un dato è facile: basta aggiungere rumore, un poco alla volta, finché non resta che una nuvola casuale. Un <b>modello di diffusione</b> impara a fare il contrario: guardando un punto rumoroso stima quale rumore gli è stato aggiunto. Partendo da rumore puro e togliendo a ogni passo il rumore stimato, si arriva a dati nuovi. È l'idea dietro i generatori di immagini moderni; qui i dati sono punti nel piano, come nella pagina sulle GAN.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Allena</button>
+      <button id="reset">↺ Ricomincia</button>
+      <dl class="stats">
+        <div><dt>Passi di allenamento</dt><dd id="steps">0</dd></div>
+        <div><dt>Errore sul rumore</dt><dd id="loss">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="optim-main diff-main">
+      <aside id="controls" class="light-gui"></aside>
+      <section class="panel">
+        <h2>1. In avanti: aggiungere rumore</h2>
+        <canvas id="forward"></canvas>
+        <div class="slider-row">
+          <label for="t-slider">passo t</label>
+          <input id="t-slider" type="range" min="0" max="50" value="0" />
+          <span id="t-value">0</span>
+        </div>
+        <p id="t-info" class="hint" style="min-height: 0"></p>
+        <p class="hint" style="min-height: 0">Al passo t ogni punto è <b>x<sub>t</sub> = √ᾱ<sub>t</sub> · x<sub>0</sub> + √(1 − ᾱ<sub>t</sub>) · ε</b>, con ε rumore gaussiano: una parte di dato e una parte di rumore. ᾱ<sub>t</sub> scende da 1 a quasi 0, e all'ultimo passo la forma è sparita. Questa parte non si allena: è solo la ricetta per creare gli esempi.</p>
+      </section>
+      <section class="panel">
+        <h2>2. All'indietro: generare</h2>
+        <canvas id="reverse"></canvas>
+        <div class="pad-buttons">
+          <button id="generate">Genera dal rumore</button>
+          <label class="check inline-check"><input type="checkbox" id="show-field" checked /> frecce del denoising</label>
+        </div>
+        <p id="gen-info" class="hint" style="min-height: 1.4em"></p>
+        <p class="hint" style="min-height: 0">Le linee seguono alcuni punti nel loro viaggio. Le frecce mostrano dove la rete spinge un punto al passo corrente: contro il rumore che crede di vedere. All'inizio puntano verso il centro della forma, negli ultimi passi la rifiniscono. A ogni passo si aggiunge anche un po' di rumore nuovo: per questo i punti tremano e due generazioni non sono mai uguali.</p>
+        <div id="chart"></div>
+        <p class="hint" style="min-height: 0">L'allenamento è semplice e stabile: si prende un dato, un passo t e un rumore ε a caso, e la rete deve indovinare ε dall'immagine rovinata (errore quadratico). Niente gara tra due reti come nelle GAN. Il prezzo si paga nella generazione, che richiede T passi invece di uno.</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/diffusion/main.ts"></script>
+  </body>
+</html>
