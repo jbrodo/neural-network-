@@ -102,3 +102,101 @@ describe('rete a batch con regolarizzazione', () => {
     });
   }
 });
+
+describe('inizializzazione', () => {
+  it('con pesi piccoli il segnale svanisce, con He resta', async () => {
+    const { DeepNet } = await import('../src/init/deepnet');
+    const n = 200;
+    const X = Float32Array.from({ length: n * 32 }, (_, k) => Math.sin(k * 12.9898) * 1.7);
+    const std = (net: InstanceType<typeof DeepNet>) => {
+      net.forward(X, n);
+      const a = net.a[net.a.length - 1];
+      let s = 0;
+      for (const v of a) s += v * v;
+      return Math.sqrt(s / a.length);
+    };
+    const small = new DeepNet([32, ...Array(10).fill(32), 1], 'relu', 'small', createRng(1));
+    const he = new DeepNet([32, ...Array(10).fill(32), 1], 'relu', 'he', createRng(1));
+    expect(std(small)).toBeLessThan(1e-6);
+    expect(std(he)).toBeGreaterThan(0.2);
+  });
+
+  it('il gradiente analitico coincide con quello numerico', async () => {
+    const { DeepNet } = await import('../src/init/deepnet');
+    const net = new DeepNet([3, 4, 4, 1], 'tanh', 'xavier', createRng(2));
+    const X = Float32Array.from([0.3, -0.2, 0.8, -0.5, 0.1, 0.4]);
+    const loss = () => {
+      const o = net.forward(X, 2);
+      return 0.5 * ((o[0] - 1) ** 2 + (o[1] + 1) ** 2);
+    };
+    const o = net.forward(X, 2);
+    net.backward(Float32Array.from([o[0] - 1, o[1] + 1]));
+    const eps = 1e-3;
+    for (let l = 0; l < net.layers; l++) {
+      for (let k = 0; k < net.W[l].length; k++) {
+        const orig = net.W[l][k];
+        net.W[l][k] = orig + eps;
+        const up = loss();
+        net.W[l][k] = orig - eps;
+        const down = loss();
+        net.W[l][k] = orig;
+        expect(Math.abs((up - down) / (2 * eps) - net.gW[l][k])).toBeLessThan(2e-3);
+      }
+    }
+  });
+});
+
+describe('GAN', () => {
+  it("il generatore impara a mettere i punti sull'anello", async () => {
+    const { Gan } = await import('../src/gan/model');
+    const gan = new Gan('anello', 32, 3);
+    const radius = () => {
+      let s = 0;
+      for (let k = 0; k < 200; k++) {
+        const p = gan.generate();
+        s += Math.abs(Math.hypot(p[0], p[1]) - 1.4);
+      }
+      return s / 200;
+    };
+    const before = radius();
+    for (let k = 0; k < 1500; k++) gan.step({ lrG: 0.002, lrD: 0.002, batch: 32, dSteps: 1 });
+    const after = radius();
+    expect(after).toBeLessThan(0.25);
+    expect(after).toBeLessThan(before / 2);
+  });
+});
+
+describe('reinforcement learning', () => {
+  for (const kind of ['tabella', 'rete'] as const) {
+    it(`l'agente (${kind}) impara a raggiungere il traguardo`, async () => {
+      const { GridWorld } = await import('../src/rl/env');
+      const { TableAgent, NetAgent, chooseAction } = await import('../src/rl/agents');
+      const env = new GridWorld();
+      const rng = createRng(4);
+      const p = { gamma: 0.95, alpha: 0.5, learningRate: 0.003 };
+      const agent = kind === 'tabella' ? new TableAgent(env.nStates, p) : new NetAgent(env.nStates, p, rng);
+      for (let ep = 0; ep < (kind === 'tabella' ? 400 : 300); ep++) {
+        let s = env.start;
+        for (let t = 0; t < 100; t++) {
+          const a = chooseAction(agent.q(s), 0.2, rng);
+          const r = env.step(s, a, rng);
+          agent.learn(s, a, r.r, r.s, r.done);
+          s = r.s;
+          if (r.done) break;
+        }
+      }
+      // Episodio senza esplorazione: deve arrivare al traguardo.
+      let s = env.start;
+      let reward = 0;
+      for (let t = 0; t < 50; t++) {
+        const r = env.step(s, chooseAction(agent.q(s), 0, rng), rng);
+        s = r.s;
+        if (r.done) {
+          reward = r.r;
+          break;
+        }
+      }
+      expect(reward).toBe(1);
+    });
+  }
+});

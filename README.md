@@ -4,7 +4,7 @@ Una rete neurale scritta da zero in TypeScript, che si allena nel browser mentre
 
 Progetto didattico: niente librerie di machine learning, così ogni passo (forward, backpropagation, discesa del gradiente) è leggibile nel codice.
 
-La pagina iniziale (`index.html`) è un **percorso guidato** in dodici lezioni e quattro capitoli (le basi, allenare bene, immagini, sequenze e linguaggio): ogni lezione spiega cosa si impara, rimanda alla pagina interattiva, propone esercizi e una domanda di verifica con risposta; le lezioni fatte si segnano e restano salvate nel browser (le lezioni sono in `src/course/lessons.ts`). Le pagine sono: **Piano 2D** (`piano.html`), **Curva** (`regression.html`), **Fiori (Iris)** (`iris.html`), **Ottimizzatori** (`optimizers.html`), **Cifre (MNIST)** (`mnist.html`), **Moda (Fashion-MNIST)** (`fashion.html`), **CNN**, **Autoencoder**, **RNN** e **Transformer**.
+La pagina iniziale (`index.html`) è un **percorso guidato** in sedici lezioni e cinque capitoli (le basi, allenare bene, immagini, sequenze e linguaggio, generare e agire): ogni lezione spiega cosa si impara, rimanda alla pagina interattiva, propone esercizi e una domanda di verifica con risposta; le lezioni fatte si segnano e restano salvate nel browser (le lezioni sono in `src/course/lessons.ts`). Le pagine sono: **Piano 2D** (`piano.html`), **Curva** (`regression.html`), **Fiori (Iris)** (`iris.html`), **Inizializzazione** (`init.html`), **Ottimizzatori** (`optimizers.html`), **Cifre (MNIST)** (`mnist.html`), **Moda (Fashion-MNIST)** (`fashion.html`), **CNN**, **Salienza** (`saliency.html`), **Autoencoder**, **RNN**, **Transformer**, **GAN** (`gan.html`) e **Reinforcement learning** (`rl.html`).
 
 ## Avvio
 
@@ -75,6 +75,13 @@ La pagina `optimizers.html` ha due parti:
 - **Quattro modi di scendere**: SGD, Momentum, RMSProp e Adam partono dallo stesso punto di una superficie di perdita a due pesi (valle stretta, Rosenbrock, due valli, punto di sella) e si muovono insieme; si sceglie il punto di partenza cliccando sulla mappa, si regolano i learning rate e si può aggiungere rumore al gradiente per simulare il mini-batch. Un grafico logaritmico confronta la perdita passo per passo.
 - **Regolarizzazione**: quattro reti identiche (stessi pesi iniziali, stessi pochi punti rumorosi) senza regolarizzazione, con weight decay (stile AdamW), con dropout e con batch normalization, allenate in parallelo. Per ciascuna il confine di decisione con i punti di test, accuratezza e perdita; un grafico mostra le perdite di train e test. La rete a batch con dropout e batch norm è in `src/deep/batch.ts`, con gradient check.
 
+## Inizializzazione, salienza, GAN e reinforcement learning
+
+- **Inizializzazione e attivazioni** (`init.html`): 500 ingressi casuali attraversano una rete profonda (fino a 20 strati) con pesi iniziali a scelta (zero, piccoli, grandi, Xavier, He) e attivazione sigmoide, tanh o ReLU. Istogrammi delle attivazioni strato per strato con percentuale di neuroni saturi o spenti, funzione e derivata, norma del gradiente per strato, e allenamento con SGD sul Cerchio per confrontare le configurazioni (`src/init/deepnet.ts`).
+- **Salienza** (`saliency.html`): una CNN si allena sulle cifre nel worker della pagina CNN; per l'immagine scelta si calcolano gradiente, gradiente × ingresso, SmoothGrad e occlusione per qualsiasi classe, più gradiente × ingresso per tutte le classi (`src/saliency/maps.ts`). Un pulsante mostra un errore della rete da spiegare.
+- **GAN** (`gan.html`): generatore e discriminatore in 2D su quattro distribuzioni (otto nuvole, anello, spirale, due lune), con il giudizio del discriminatore sullo sfondo, le frecce del gradiente che guidano il generatore, l'andamento di D sui veri e sui falsi e la deformazione dello spazio del rumore (`src/gan/model.ts`).
+- **Reinforcement learning** (`rl.html`): Q-learning in una griglia con muri modificabili, trappole e traguardo, con agente a tabella o con rete neurale (DQN con experience replay e rete bersaglio). Valori e politica disegnati sulla griglia, ricompensa per episodio, percorso migliore senza esplorazione (`src/rl`).
+
 ## Reti avanzate
 
 Quattro pagine che usano un piccolo framework scritto da zero in `src/deep` (parametri con gradiente, Adam con taglio della norma, strati densi, convoluzionali, pooling, LayerNorm, attenzione), con gradient check in `tests/deep.test.ts` e `tests/sequence.test.ts`. Tutte si allenano in un Web Worker sulla CPU; la pagina riceve una copia dei pesi qualche volta al secondo e fa da sé i calcoli per le visualizzazioni.
@@ -99,6 +106,7 @@ Quattro pagine che usano un piccolo framework scritto da zero in `src/deep` (par
 | `src/deep` | Framework per le reti avanzate: parametri, Adam, strati (denso, conv, pooling, attivazioni), operazioni su matrici, ciclo di allenamento dei worker. |
 | `src/cnn`, `src/autoencoder`, `src/rnn`, `src/transformer` | Modello, worker e pagina di ciascuna rete avanzata. |
 | `src/optim` | Superfici di perdita, ottimizzatori in 2D e confronto delle regolarizzazioni. |
+| `src/init`, `src/saliency`, `src/gan`, `src/rl` | Pagine di inizializzazione, salienza, GAN e reinforcement learning. |
 | `src/course` | Pagina del percorso guidato e testo delle lezioni. |
 | `src/text` | Testo dei proverbi e preparazione dei testi a caratteri. |
 | `public/mnist`, `public/fashion` | Sottoinsiemi di MNIST e Fashion-MNIST inclusi nel repo. |

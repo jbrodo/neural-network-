@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inizializzazione e funzioni di attivazione</title>
+  </head>
+  <body class="init-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html" class="active">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a><a href="./gan.html">GAN</a><a href="./rl.html">Reinforcement learning</a></nav>
+      <h1>Inizializzazione e funzioni di attivazione</h1>
+      <p>Prima ancora di allenare, una rete profonda può essere già condannata. Il segnale attraversa uno strato dopo l'altro, e lo stesso fa il gradiente all'indietro: se a ogni strato si rimpicciolisce un po', dopo dieci strati non resta niente (<b>svanisce</b>); se cresce un po', <b>esplode</b>. Quanto cambia dipende da due scelte: la scala dei <b>pesi iniziali</b> e la <b>funzione di attivazione</b>. Qui 500 ingressi casuali attraversano la rete e ne misuriamo i valori strato per strato.</p>
+    </header>
+
+    <main class="optim-main">
+      <aside id="controls"></aside>
+      <section class="panel">
+        <h2>Attivazioni, strato per strato</h2>
+        <p class="hint" style="min-height: 0">Un istogramma per ogni strato nascosto: come sono distribuite le uscite dei neuroni per i 500 ingressi. Con una buona inizializzazione la forma resta simile scendendo; altrimenti si schiaccia sullo zero o si ammassa ai bordi (saturazione).</p>
+        <div id="hists" class="hists"></div>
+      </section>
+      <section class="panel">
+        <h2>La funzione di attivazione</h2>
+        <canvas id="act-plot"></canvas>
+        <p id="act-text" class="hint" style="min-height: 0"></p>
+        <h2>Gradiente per strato</h2>
+        <canvas id="grad-plot"></canvas>
+        <p class="hint" style="min-height: 0">Norma di ∂L/∂W per ogni strato, in scala logaritmica, per una perdita di prova. Se le barre degli strati vicini all'ingresso sono molto più corte, quei pesi quasi non imparano.</p>
+      </section>
+    </main>
+
+    <section class="panel wide">
+      <h2>Allenamento a confronto</h2>
+      <div class="gen-controls">
+        <button id="train" class="primary">▶ Allena questa configurazione</button>
+        <button id="clear-runs">Cancella le curve</button>
+        <span id="train-status" class="hint"></span>
+      </div>
+      <p class="hint" style="min-height: 0">La stessa rete profonda impara il dataset Cerchio del piano 2D con la discesa del gradiente semplice (SGD, senza Adam che potrebbe mascherare il problema). Ogni prova aggiunge una curva: confronta per esempio sigmoide con Xavier e ReLU con He, oppure ReLU con pesi piccoli.</p>
+      <div id="runs-chart"></div>
+    </section>
+
+    <script type="module" src="/src/init/main.ts"></script>
+  </body>
+</html>

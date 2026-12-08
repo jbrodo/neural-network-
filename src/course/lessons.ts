@@ -87,6 +87,21 @@ export const CHAPTERS: Chapter[] = [
     intro: 'Come si scende lungo la perdita e come evitare che la rete impari a memoria.',
     lessons: [
       {
+        id: 'inizializzazione',
+        page: 'init.html',
+        title: 'Inizializzazione e funzioni di attivazione',
+        learn:
+          'In una rete profonda il segnale e il gradiente attraversano molti strati: se a ogni strato si rimpiccioliscono svaniscono, se crescono esplodono. Si vede come la scala dei pesi iniziali e la funzione di attivazione decidono quale dei due succede.',
+        tryIt: [
+          'Con tanh e pesi piccoli, guarda gli istogrammi scendendo negli strati: cosa resta all’ultimo?',
+          'Passa a pesi grandi: quanti neuroni sono saturi? Che fine fa il gradiente dei primi strati?',
+          'Allena ReLU con He e poi sigmoide con pesi grandi, 10 strati: confronta le curve.',
+        ],
+        question: 'Perché con la ReLU si usa varianza 2/n invece di 1/n?',
+        answer:
+          'La ReLU azzera circa metà dei valori, quindi a ogni strato la varianza del segnale si dimezzerebbe. Raddoppiare la varianza dei pesi compensa esattamente quella perdita (inizializzazione di He).',
+      },
+      {
         id: 'ottimizzatori',
         page: 'optimizers.html',
         title: 'Ottimizzatori: SGD, Momentum, RMSProp, Adam',
@@ -165,6 +180,21 @@ export const CHAPTERS: Chapter[] = [
         answer: 'Il filtro deve stare tutto dentro l’immagine: le posizioni possibili per ogni lato sono 28 − 5 + 1 = 24.',
       },
       {
+        id: 'salienza',
+        page: 'saliency.html',
+        title: 'Interpretabilità: mappe di salienza',
+        learn:
+          'Quali pixel hanno deciso la risposta? Con lo stesso gradiente dell’allenamento, calcolato rispetto all’immagine invece che ai pesi, si ottengono mappe di salienza. Le confrontiamo con l’occlusione, che copre pezzi d’immagine e guarda cosa cambia.',
+        tryIt: [
+          'Guarda le mappe con la rete non allenata, poi dopo 10 secondi di allenamento: cosa cambia?',
+          'Premi «Un errore della rete»: la mappa spiega perché ha sbagliato?',
+          'Clicca una classe diversa da quella scelta: quali tratti la rete «cerca» per quella classe?',
+        ],
+        question: 'Perché il gradiente rispetto ai pixel dice qualcosa su cosa conta?',
+        answer:
+          'Indica di quanto cambierebbe il punteggio della classe ritoccando ogni pixel: dove è grande, piccole modifiche cambiano molto la decisione. È però un’informazione locale e rumorosa, per questo si usano varianti come SmoothGrad o metodi diversi come l’occlusione.',
+      },
+      {
         id: 'autoencoder',
         page: 'autoencoder.html',
         title: 'Autoencoder: lo spazio latente',
@@ -214,6 +244,42 @@ export const CHAPTERS: Chapter[] = [
         question: 'Perché le matrici d’attenzione hanno il triangolo in alto a destra vuoto?',
         answer:
           'Perché l’attenzione è causale: per prevedere il carattere successivo una posizione può guardare solo il passato, altrimenti in allenamento vedrebbe la risposta.',
+      },
+    ],
+  },
+  {
+    title: 'Generare e agire',
+    intro: 'Reti che inventano dati nuovi e agenti che imparano dalle ricompense invece che dalle risposte giuste.',
+    lessons: [
+      {
+        id: 'gan',
+        page: 'gan.html',
+        title: 'GAN: due reti che si sfidano',
+        learn:
+          'Un generatore trasforma rumore in dati, un discriminatore cerca di distinguere i falsi dai veri. Allenati uno contro l’altro, il generatore impara a produrre punti indistinguibili dai dati. In due dimensioni si vede tutto, compresi i difetti.',
+        tryIt: [
+          'Con «Otto nuvole», quante nuvole copre il generatore dopo un minuto? Prova learning rate più alti.',
+          'Metti 5 passi del discriminatore per ogni passo del generatore: cosa succede alle frecce?',
+          'Guarda lo spazio del rumore: come viene deformata la griglia per fare un anello?',
+        ],
+        question: 'Cos’è il collasso dei modi?',
+        answer:
+          'Il generatore trova poche uscite che ingannano il discriminatore e produce solo quelle, ignorando il resto dei dati (per esempio due nuvole su otto). Il discriminatore poi impara a smascherarle, il generatore salta altrove, e la varietà non arriva mai.',
+      },
+      {
+        id: 'rl',
+        page: 'rl.html',
+        title: 'Reinforcement learning: imparare dalle ricompense',
+        learn:
+          'Un agente esplora una griglia e riceve solo ricompense: +1 al traguardo, −1 nelle trappole. Con il Q-learning stima quanto vale ogni azione in ogni casella; il valore del traguardo si propaga all’indietro finché emerge la strada migliore. La stessa idea con una rete neurale è il Deep Q-Network.',
+        tryIt: [
+          'Avvia a velocità lenta e guarda il blu partire dal traguardo e allargarsi.',
+          'Metti ε a 0 dall’inizio: l’agente trova la strada? E con ε a 1?',
+          'Aggiungi un muro sulla strada migliore cliccando la griglia: quanto ci mette ad adattarsi?',
+        ],
+        question: 'Perché serve γ < 1?',
+        answer:
+          'Con γ < 1 una ricompensa vale meno quanto più è lontana nel futuro: l’agente preferisce arrivare presto e i valori restano finiti anche se gli episodi sono lunghi. Con γ troppo basso però il traguardo lontano non conta quasi nulla e l’agente non lo cerca.',
       },
     ],
   },

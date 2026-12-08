@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Reinforcement learning: un agente in una griglia</title>
+  </head>
+  <body class="rl-page">
+    <header>
+      <nav class="tabs"><a href="./index.html">Percorso</a><a href="./piano.html">Piano 2D</a><a href="./regression.html">Curva (regressione)</a><a href="./iris.html">Fiori (Iris)</a><a href="./init.html">Inizializzazione</a><a href="./optimizers.html">Ottimizzatori</a><a href="./mnist.html">Cifre (MNIST)</a><a href="./fashion.html">Moda (Fashion-MNIST)</a><a href="./cnn.html">CNN (filtri)</a><a href="./saliency.html">Salienza</a><a href="./autoencoder.html">Autoencoder</a><a href="./rnn.html">RNN (sequenze)</a><a href="./transformer.html">Transformer</a><a href="./gan.html">GAN</a><a href="./rl.html" class="active">Reinforcement learning</a></nav>
+      <h1>Reinforcement learning</h1>
+      <p>Qui nessuno dice alla rete la risposta giusta. Un <b>agente</b> si muove in un mondo, prova azioni e riceve solo una <b>ricompensa</b>: +1 al traguardo, −1 in una trappola, un piccolo costo a ogni passo. Da questo segnale impara Q(s, a), cioè quanto vale fare l'azione a nella casella s, aggiornandolo dopo ogni passo verso r + γ · max Q(s′): la ricompensa presa più il valore del posto in cui è arrivato (<b>Q-learning</b>). Il valore del traguardo si propaga così all'indietro, casella per casella.</p>
+    </header>
+
+    <section class="toolbar">
+      <button id="play" class="primary">▶ Avvia</button>
+      <button id="reset">↺ Ricomincia</button>
+      <button id="greedy">Mostra il percorso migliore</button>
+      <dl class="stats">
+        <div><dt>Episodi</dt><dd id="episodes">0</dd></div>
+        <div><dt>Passi</dt><dd id="steps">0</dd></div>
+        <div><dt>Traguardi (ultimi 50)</dt><dd id="wins">–</dd></div>
+        <div><dt>Passi per episodio</dt><dd id="ep-len">–</dd></div>
+      </dl>
+    </section>
+
+    <main class="optim-main">
+      <aside id="controls"></aside>
+      <section class="panel">
+        <h2>Il mondo e ciò che l'agente ha imparato</h2>
+        <canvas id="grid"></canvas>
+        <p class="hint" style="min-height: 0">Il colore di ogni casella è il valore stimato, max Q: blu = da qui si arriva bene al traguardo, arancio = da qui si finisce male. La freccia è l'azione che l'agente ritiene migliore. Il cerchio è l'agente. <b>Clicca</b> le caselle per aggiungere o togliere muri.</p>
+      </section>
+      <section class="panel">
+        <h2>Ricompensa per episodio</h2>
+        <div id="chart"></div>
+        <h2>Q nella casella sotto il cursore</h2>
+        <div id="qbox" class="qbox"></div>
+        <p class="hint" style="min-height: 0">All'inizio l'agente vaga a caso. Con ε (esplorazione) prova a volte un'azione a caso anche quando ne conosce una buona: senza esplorare non scoprirebbe strade migliori, ma esplorando troppo continua a cadere nelle trappole. γ dice quanto conta il futuro: con γ basso il traguardo lontano «non si vede».</p>
+      </section>
+    </main>
+
+    <script type="module" src="/src/rl/main.ts"></script>
+  </body>
+</html>
